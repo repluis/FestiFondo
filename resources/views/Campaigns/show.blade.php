@@ -94,7 +94,7 @@
             </button>
         @endif
         <a href="{{ route('campaigns.edit', $campaign['uuid']) }}" class="btn btn-ghost">Editar</a>
-        @foreach([[true, 'Con mora', 'deuda y pagos separando la mora'], [false, 'Sin mora', 'solo los totales']] as [$withPenalty, $shareLabel, $shareHint])
+        @foreach([[true, 'Con mora', 'deuda y pagos separando la mora'], [false, 'Sin mora', 'solo cuotas, sin contar la mora']] as [$withPenalty, $shareLabel, $shareHint])
         <button class="btn"
             onclick="copyWhatsApp({{ $withPenalty ? 'true' : 'false' }}, this)"
             style="background:#25D366;color:#fff;gap:.4rem;"
@@ -462,16 +462,25 @@ const MEMBERS_DATA = @json($membersForJs);
 
 function copyWhatsApp(withPenalty, btn) {
     const fmt    = n => '$' + n.toFixed(2);
-    // "a + mora b = total"; si no hay mora (o se pidió sin mora) solo el total
-    const line   = (base, penalty, total) =>
+    // Con mora: "cuota + mora X = total" (solo el total si no hay mora).
+    // Sin mora: la mora se excluye de todos los cálculos (solo cuotas).
+    const line   = (base, penalty) =>
         (withPenalty && penalty > 0.005)
-            ? `${fmt(base)} + mora ${fmt(penalty)} = ${fmt(total)}`
-            : fmt(total);
-    const paid   = MEMBERS_DATA.filter(m => m.total_balance <= 0).sort((a,b) => a.name.localeCompare(b.name));
-    const debted = MEMBERS_DATA.filter(m => m.total_balance >  0).sort((a,b) => b.total_balance - a.total_balance);
+            ? `${fmt(base)} + mora ${fmt(penalty)} = ${fmt(base + penalty)}`
+            : fmt(base);
+    const rows = MEMBERS_DATA.map(m => ({
+        name:       m.name,
+        paidBase:   m.total_paid - m.penalties_paid,
+        paidPen:    withPenalty ? m.penalties_paid : 0,
+        owedBase:   m.fees_balance,
+        owedPen:    withPenalty ? m.penalties_balance : 0,
+    })).map(r => ({ ...r, owed: r.owedBase + r.owedPen, paid: r.paidBase + r.paidPen }));
 
-    const totalCollected = MEMBERS_DATA.reduce((s, m) => s + m.total_paid, 0);
-    const totalOwed      = MEMBERS_DATA.reduce((s, m) => s + m.total_balance, 0);
+    const paid   = rows.filter(r => r.owed <= 0.005).sort((a,b) => a.name.localeCompare(b.name));
+    const debted = rows.filter(r => r.owed >  0.005).sort((a,b) => b.owed - a.owed);
+
+    const totalCollected = rows.reduce((s, r) => s + r.paid, 0);
+    const totalOwed      = rows.reduce((s, r) => s + r.owed, 0);
 
     let text = '📊 *Transparencia Financiera*\n';
     text += '📣 ' + CAMP_NAME + '\n';
@@ -480,14 +489,14 @@ function copyWhatsApp(withPenalty, btn) {
     if (paid.length) {
         text += '✅ *Al día:*\n';
         paid.forEach(m => {
-            text += `• ${m.name} — Pagado: ${line(m.total_paid - m.penalties_paid, m.penalties_paid, m.total_paid)}\n`;
+            text += `• ${m.name} — Pagado: ${line(m.paidBase, m.paidPen)}\n`;
         });
     }
 
     if (debted.length) {
         text += '\n⚠️ *Con deuda:*\n';
         debted.forEach(m => {
-            text += `• ${m.name} — Debe: ${line(m.fees_balance, m.penalties_balance, m.total_balance)}\n`;
+            text += `• ${m.name} — Debe: ${line(m.owedBase, m.owedPen)}\n`;
         });
     }
 
