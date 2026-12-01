@@ -462,10 +462,10 @@ const MEMBERS_DATA = @json($membersForJs);
 
 function copyWhatsApp(withPenalty, btn) {
     const fmt    = n => '$' + n.toFixed(2);
-    // Con mora: "cuota + mora X = total" (solo el total si no hay mora).
+    // Con mora: siempre "cuota + mora X = total" (aunque la mora sea $0).
     // Sin mora: la mora se excluye de todos los cálculos (solo cuotas).
     const line   = (base, penalty) =>
-        (withPenalty && penalty > 0.005)
+        withPenalty
             ? `${fmt(base)} + mora ${fmt(penalty)} = ${fmt(base + penalty)}`
             : fmt(base);
     const rows = MEMBERS_DATA.map(m => ({
