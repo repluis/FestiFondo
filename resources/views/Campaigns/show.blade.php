@@ -449,8 +449,10 @@ const CAMP_NAME  = '{{ addslashes($campaign["name"]) }}';
 @php
 $membersForJs = array_map(fn($m) => [
     'name'          => trim(($m['first_name'] ?? '') . ' ' . ($m['last_name'] ?? '')),
-    'total_balance' => (float)($m['total_balance'] ?? 0),
-    'total_paid'    => (float)($m['total_paid_in_campaign'] ?? 0),
+    'total_balance'     => (float)($m['total_balance'] ?? 0),
+    'fees_balance'      => (float)($m['fees_balance'] ?? 0),
+    'penalties_balance' => (float)($m['penalties_balance'] ?? 0),
+    'total_paid'        => (float)($m['total_paid_in_campaign'] ?? 0),
 ], $members);
 @endphp
 const MEMBERS_DATA = @json($membersForJs);
@@ -477,7 +479,7 @@ function copyWhatsApp() {
     if (debted.length) {
         text += '\n⚠️ *Con deuda:*\n';
         debted.forEach(m => {
-            text += `• ${m.name} — Debe: ${fmt(m.total_balance)}\n`;
+            text += `• ${m.name} — Debe: ${fmt(m.fees_balance)} + mora ${fmt(m.penalties_balance)} = ${fmt(m.total_balance)}\n`;
         });
     }
 
