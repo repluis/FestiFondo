@@ -120,6 +120,21 @@ class GamesController extends Controller
         ]);
     }
 
+    /** TODO: borrar — página de PRUEBA, nombre quemado en código, no toca la BD. */
+    public function demoRevealPage(string $who): View
+    {
+        $receiver = [
+            'gregorio' => 'Gregorio Garcia',
+            'alex'     => 'Alex Molina',
+        ][$who];
+
+        return view('Games.secret-santa-reveal', [
+            'token'        => 'demo',
+            'preview'      => ['giver_name' => 'Participante de prueba', 'viewed' => false],
+            'demoReceiver' => $receiver,
+        ]);
+    }
+
     public function reveal(string $token): JsonResponse
     {
         try {

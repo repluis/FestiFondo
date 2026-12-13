@@ -2,7 +2,12 @@
 
 namespace Src\Campaigns\Application\Services;
 
+use Src\Campaigns\Application\DTOs\DTOCampaignExpenseResponse;
 use Src\Campaigns\Application\DTOs\DTOCampaignMemberResponse;
+use Src\Campaigns\Application\DTOs\DTOCreateCampaignExpenseRequest;
+use Src\Campaigns\Application\UseCases\CancelCampaignExpenseUseCase;
+use Src\Campaigns\Application\UseCases\CreateCampaignExpenseUseCase;
+use Src\Campaigns\Application\UseCases\ListCampaignExpensesUseCase;
 use Src\Campaigns\Application\DTOs\DTOCampaignResponse;
 use Src\Campaigns\Application\DTOs\DTOCreateCampaignRequest;
 use Src\Campaigns\Application\DTOs\DTOEnrollMembersRequest;
@@ -33,7 +38,26 @@ class CampaignService
         private readonly GetAvailableMembersUseCase     $getAvailableMembersUseCase,
         private readonly GetMemberTransactionsUseCase   $getMemberTransactionsUseCase,
         private readonly GetLastProcessExecutionUseCase $getLastProcessExecutionUseCase,
+        private readonly CreateCampaignExpenseUseCase   $createExpenseUseCase,
+        private readonly ListCampaignExpensesUseCase    $listExpensesUseCase,
+        private readonly CancelCampaignExpenseUseCase   $cancelExpenseUseCase,
     ) {}
+
+    public function createExpense(DTOCreateCampaignExpenseRequest $dto): DTOCampaignExpenseResponse
+    {
+        return $this->createExpenseUseCase->execute($dto);
+    }
+
+    /** @return DTOCampaignExpenseResponse[] */
+    public function listExpenses(int $campaignOid): array
+    {
+        return $this->listExpensesUseCase->execute($campaignOid);
+    }
+
+    public function cancelExpense(int $campaignOid, string $expenseUuid, int $updatedByOid): DTOCampaignExpenseResponse
+    {
+        return $this->cancelExpenseUseCase->execute($campaignOid, $expenseUuid, $updatedByOid);
+    }
 
     public function create(DTOCreateCampaignRequest $dto): DTOCampaignResponse
     {

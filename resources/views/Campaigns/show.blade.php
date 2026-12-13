@@ -291,6 +291,76 @@
         </div>
     </div>
 
+    {{-- ── Egresos (gastos del dinero recaudado) ───────────────────────────── --}}
+    @php
+        $expenses      = $expenses ?? [];
+        $totalSpent    = array_sum(array_column($expenses, 'amount'));
+        $collectedCash = (float) $campaign['collected_amount'];
+        $available     = $collectedCash - $totalSpent;
+    @endphp
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">🧾 Egresos</span>
+            <button class="btn btn-primary" onclick="openExpenseModal()">+ Registrar egreso</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.1rem;">
+            <div class="stat-card">
+                <div class="lbl">Recaudado</div>
+                <div class="val" style="color:var(--color-success);">${{ number_format($collectedCash, 2) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="lbl">Gastado</div>
+                <div class="val" style="color:var(--color-error);">${{ number_format($totalSpent, 2) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="lbl">Disponible</div>
+                <div class="val" style="color:{{ $available < 0 ? 'var(--color-error)' : 'var(--color-accent)' }};">
+                    {{ $available < 0 ? '-' : '' }}${{ number_format(abs($available), 2) }}
+                </div>
+                @if($available < 0)
+                    <small style="color:var(--color-error);font-size:.72rem;">Se gastó más de lo recaudado</small>
+                @endif
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Descripción</th>
+                        <th style="text-align:right;">Monto</th>
+                        <th>Notas</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @forelse($expenses as $e)
+                <tr>
+                    <td style="white-space:nowrap;font-size:.82rem;">{{ \Carbon\Carbon::parse($e['expense_date'])->format('d/m/Y') }}</td>
+                    <td style="font-weight:500;color:var(--color-text-primary);">{{ $e['description'] }}</td>
+                    <td style="text-align:right;font-weight:700;color:var(--color-error);white-space:nowrap;">-${{ number_format($e['amount'], 2) }}</td>
+                    <td style="font-size:.82rem;color:var(--color-text-muted);">{{ $e['notes'] ?? '—' }}</td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-danger"
+                            data-uuid="{{ $e['uuid'] }}"
+                            data-label="{{ $e['description'] }} (${{ number_format($e['amount'], 2) }})"
+                            onclick="confirmCancelExpense(this.dataset.uuid, this.dataset.label)">Anular</button>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="5" style="padding:2rem 1rem;text-align:center;color:var(--color-text-muted);">
+                        Todavía no hay egresos. Usa "+ Registrar egreso" para anotar en qué se gasta el dinero.
+                    </td>
+                </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </x-layout.main>
 </div>
 
@@ -432,6 +502,50 @@
 </div>
 @endif
 
+{{-- Registrar egreso --}}
+<div class="modal-overlay" id="modal-expense">
+    <div class="modal">
+        <h3>🧾 Registrar egreso</h3>
+        <div id="expense-err" class="alert alert-error" style="display:none;"></div>
+        <div class="form-group">
+            <label>¿En qué se gastó?</label>
+            <input class="form-control" id="exp-description" maxlength="255" placeholder="Ej: 5 latas de pintura para guirnaldas">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div class="form-group">
+                <label>Monto</label>
+                <input type="number" class="form-control" id="exp-amount" step="0.01" min="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" class="form-control" id="exp-date">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Notas</label>
+            <input class="form-control" id="exp-notes" maxlength="1000" placeholder="Opcional: tienda, quién compró…">
+        </div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.5rem;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-expense')">Cancelar</button>
+            <button class="btn btn-primary" id="btn-save-expense" onclick="submitExpense()">Guardar egreso</button>
+        </div>
+    </div>
+</div>
+
+{{-- Anular egreso --}}
+<div class="modal-overlay" id="modal-cancel-expense">
+    <div class="modal" style="max-width:400px;">
+        <h3>Anular egreso</h3>
+        <p style="color:var(--color-text-secondary);margin-bottom:1.5rem;font-size:.9rem;line-height:1.6;">
+            ¿Anular <strong id="cancel-expense-label"></strong>? Dejará de contarse en lo gastado.
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-cancel-expense')">Cancelar</button>
+            <button class="btn btn-danger" id="btn-confirm-cancel-expense" onclick="submitCancelExpense()">Sí, anular</button>
+        </div>
+    </div>
+</div>
+
 {{-- Process Result --}}
 <div class="modal-overlay" id="modal-process-result">
     <div class="modal" style="max-width:380px;">
@@ -534,6 +648,81 @@ function showToast(msg, type = 'success') {
     t.style.display    = 'block';
     t.textContent      = msg;
     setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+// ── Egresos ───────────────────────────────────────────────────────────────────
+const EXPENSES_URL = '{{ route("campaigns.expenses.store", $campaign["uuid"]) }}';
+let _cancelExpenseUuid = null;
+
+function openExpenseModal() {
+    ['exp-description', 'exp-amount', 'exp-notes'].forEach(id => document.getElementById(id).value = '');
+    const d = new Date();
+    document.getElementById('exp-date').value =
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    document.getElementById('expense-err').style.display = 'none';
+    openModal('modal-expense');
+    document.getElementById('exp-description').focus();
+}
+
+async function submitExpense() {
+    const err = document.getElementById('expense-err');
+    const payload = {
+        description:  document.getElementById('exp-description').value.trim(),
+        amount:       document.getElementById('exp-amount').value,
+        expense_date: document.getElementById('exp-date').value,
+        notes:        document.getElementById('exp-notes').value.trim(),
+    };
+    if (!payload.description || !(Number(payload.amount) > 0) || !payload.expense_date) {
+        err.textContent = 'Completa la descripción, un monto mayor a $0 y la fecha.';
+        err.style.display = 'block';
+        return;
+    }
+
+    const btn = document.getElementById('btn-save-expense');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+        const r = await fetch(EXPENSES_URL, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const j = await r.json();
+        if (r.ok && j.status) {
+            closeModal('modal-expense');
+            showToast('Egreso registrado. ✓', 'success');
+            setTimeout(() => location.reload(), 900);
+        } else {
+            err.textContent = j.message || 'No se pudo registrar el egreso.';
+            err.style.display = 'block';
+        }
+    } catch {
+        err.textContent = 'Error de conexión. No se guardó nada.';
+        err.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Guardar egreso';
+    }
+}
+
+function confirmCancelExpense(uuid, label) {
+    _cancelExpenseUuid = uuid;
+    document.getElementById('cancel-expense-label').textContent = label;
+    openModal('modal-cancel-expense');
+}
+
+async function submitCancelExpense() {
+    const btn = document.getElementById('btn-confirm-cancel-expense');
+    btn.disabled = true; btn.textContent = 'Anulando…';
+    try {
+        const r = await fetch(`${EXPENSES_URL}/${_cancelExpenseUuid}`, {
+            method: 'DELETE',
+            headers: {'X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+        });
+        const j = await r.json();
+        closeModal('modal-cancel-expense');
+        showToast(j.message || (r.ok ? 'Egreso anulado.' : 'No se pudo anular.'), r.ok && j.status ? 'success' : 'error');
+        if (r.ok && j.status) setTimeout(() => location.reload(), 900);
+    } catch { showToast('Error de conexión. No se modificó nada.', 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Sí, anular'; }
 }
 
 // ── Activate Campaign ─────────────────────────────────────────────────────────

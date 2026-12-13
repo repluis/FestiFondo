@@ -17,4 +17,8 @@ Route::prefix('v1/financial/campaigns')->middleware(['web', 'auth'])->group(func
     Route::delete('/{uuid}/members/{memberUuid}', [CampaignController::class, 'removeMember'])->name('campaigns.members.remove');
     Route::get('/{uuid}/available-members',                    [CampaignController::class, 'availableMembers'])->name('campaigns.members.available');
     Route::get('/{uuid}/members/{memberOid}/transactions',     [CampaignController::class, 'memberTransactions'])->name('campaigns.members.transactions');
+
+    // Campaign expenses (egresos)
+    Route::post('/{uuid}/expenses',                 [CampaignController::class, 'storeExpense'])->name('campaigns.expenses.store');
+    Route::delete('/{uuid}/expenses/{expenseUuid}', [CampaignController::class, 'cancelExpense'])->name('campaigns.expenses.cancel');
 });

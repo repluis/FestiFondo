@@ -37,10 +37,11 @@ class ShowCampaignHttpTest extends TestCase
         $this->service->shouldReceive('show')->once()->with(self::UUID)->andReturn($dto);
         $this->service->shouldReceive('listCampaignMembers')->once()->andReturn([]);
         $this->service->shouldReceive('getLastProcessExecution')->once()->andReturn(null);
+        $this->service->shouldReceive('listExpenses')->once()->andReturn([]);
 
         $response = $this->get('/v1/financial/campaigns/' . self::UUID);
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)->assertSee('Egresos');
     }
 
     public function test_returns_404_json_when_campaign_not_found(): void

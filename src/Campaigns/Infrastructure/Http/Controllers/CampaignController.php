@@ -5,18 +5,21 @@ namespace Src\Campaigns\Infrastructure\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Src\Campaigns\Application\DTOs\DTOCreateCampaignExpenseRequest;
 use Src\Campaigns\Application\DTOs\DTOCreateCampaignRequest;
 use Src\Campaigns\Application\DTOs\DTOEnrollMembersRequest;
 use Src\Campaigns\Application\DTOs\DTOUpdateCampaignRequest;
 use Src\Campaigns\Application\Services\CampaignService;
 use Src\Campaigns\Domain\Exceptions\CampaignAlreadyCancelledException;
 use Src\Campaigns\Domain\Exceptions\CampaignException;
+use Src\Campaigns\Domain\Exceptions\CampaignExpenseNotFoundException;
 use Src\Campaigns\Domain\Exceptions\CampaignInvalidStatusTransitionException;
 use Src\Campaigns\Domain\Exceptions\CampaignMemberAlreadyEnrolledException;
 use Src\Campaigns\Domain\Exceptions\CampaignMemberException;
 use Src\Campaigns\Domain\Exceptions\CampaignMemberNotFoundException;
 use Src\Campaigns\Domain\Exceptions\CampaignNameAlreadyExistsException;
 use Src\Campaigns\Domain\Exceptions\CampaignNotFoundException;
+use Src\Campaigns\Infrastructure\Http\Requests\CreateCampaignExpenseRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\CreateCampaignRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\EnrollMembersRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\UpdateCampaignRequest;
@@ -95,6 +98,7 @@ class CampaignController extends BaseController
             $campaign      = $this->service->show($uuid);
             $members       = $this->service->listCampaignMembers($campaign->oid);
             $lastExecution = $this->service->getLastProcessExecution($campaign->uuid);
+            $expenses      = array_map(fn ($e) => $e->toArray(), $this->service->listExpenses($campaign->oid));
 
             Log::info('[CampaignController::show] Success', ['uuid' => $uuid, 'members' => count($members)]);
 
@@ -102,6 +106,7 @@ class CampaignController extends BaseController
                 'campaign'      => $campaign->toArray(),
                 'members'       => $members,
                 'lastExecution' => $lastExecution,
+                'expenses'      => $expenses,
             ]);
 
         } catch (CampaignNotFoundException $e) {
@@ -280,6 +285,61 @@ class CampaignController extends BaseController
         } catch (\Throwable $e) {
             Log::error('[CampaignController::availableMembers] Error', ['error' => $e->getMessage()]);
             return response()->json(['status' => false, 'message' => 'Could not load members.'], 500);
+        }
+    }
+
+    public function storeExpense(CreateCampaignExpenseRequest $request, string $uuid): JsonResponse
+    {
+        Log::info('[CampaignController::storeExpense] Request received', ['uuid' => $uuid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $dto      = DTOCreateCampaignExpenseRequest::fromArray($request->validated(), $campaign->oid, $this->authUserOid());
+            $expense  = $this->service->createExpense($dto);
+
+            $this->writeAuditLog('campaign_expenses', 'created', $expense->oid, $expense->uuid, null, $expense->toArray());
+            Log::info('[CampaignController::storeExpense] Success', ['expense_uuid' => $expense->uuid]);
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Egreso registrado.',
+                'data'    => $expense->toArray(),
+            ], 201);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::storeExpense] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo registrar el egreso. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function cancelExpense(string $uuid, string $expenseUuid): JsonResponse
+    {
+        Log::info('[CampaignController::cancelExpense] Request received', [
+            'campaign_uuid' => $uuid,
+            'expense_uuid'  => $expenseUuid,
+        ]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $expense  = $this->service->cancelExpense($campaign->oid, $expenseUuid, $this->authUserOid());
+
+            $this->writeAuditLog('campaign_expenses', 'cancelled', $expense->oid, $expense->uuid, $expense->toArray(), ['status' => false]);
+            Log::info('[CampaignController::cancelExpense] Success');
+
+            return response()->json(['status' => true, 'message' => 'Egreso anulado.']);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (CampaignExpenseNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'El egreso no existe o ya fue anulado.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::cancelExpense] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo anular el egreso. Intenta de nuevo.'], 500);
         }
     }
 

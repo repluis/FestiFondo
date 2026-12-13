@@ -8,6 +8,11 @@ Route::prefix('v1/games/secret-santa')->middleware(['web'])->group(function () {
     Route::get('/',          [GamesController::class, 'secretSanta'])->name('games.secret-santa');
     Route::get('/r/{token}', [GamesController::class, 'revealPage'])->name('games.secret-santa.reveal-page');
     Route::post('/r/{token}', [GamesController::class, 'reveal'])->middleware('throttle:30,1')->name('games.secret-santa.reveal');
+
+    // TODO: borrar — vistas de PRUEBA con el nombre quemado en código (no usan la BD)
+    Route::get('/demo/{who}', [GamesController::class, 'demoRevealPage'])
+        ->whereIn('who', ['gregorio', 'alex'])
+        ->name('games.secret-santa.demo');
 });
 
 // Solo admin (sesión iniciada): sortear, historial y restaurar enlaces

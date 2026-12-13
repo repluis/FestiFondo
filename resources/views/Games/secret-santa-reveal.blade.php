@@ -177,6 +177,10 @@
         const ANIMATION_MS = 3000;
 
         // Se pide el nombre al cargar (esto lo marca como visto) y en paralelo corre la animación de 3 s
+        @isset($demoReceiver)
+        // Vista de PRUEBA: nombre quemado, no se llama al servidor
+        const request = Promise.resolve({ success: true, data: { receiver_name: @json($demoReceiver) } });
+        @else
         const request = fetch(@json(route('games.secret-santa.reveal', $token)), {
             method: 'POST',
             headers: {
@@ -184,6 +188,7 @@
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
             },
         }).then(r => r.json()).catch(() => ({ success: false, error: 'Error de conexión. Recarga la página para intentar de nuevo.' }));
+        @endisset
 
         const steps = ['3', '2', '1'];
         for (const s of steps) {
