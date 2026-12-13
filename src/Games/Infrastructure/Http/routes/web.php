@@ -11,7 +11,7 @@ Route::prefix('v1/games/secret-santa')->middleware(['web'])->group(function () {
 
     // TODO: borrar — vistas de PRUEBA con el nombre quemado en código (no usan la BD)
     Route::get('/demo/{who}', [GamesController::class, 'demoRevealPage'])
-        ->whereIn('who', ['gregorio', 'alex'])
+        ->whereIn('who', ['0001', '0002'])
         ->name('games.secret-santa.demo');
 });
 

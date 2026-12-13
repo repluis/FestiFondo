@@ -124,8 +124,8 @@ class GamesController extends Controller
     public function demoRevealPage(string $who): View
     {
         $receiver = [
-            'gregorio' => 'Gregorio Garcia',
-            'alex'     => 'Alex Molina',
+            '0001' => 'Gregorio Garcia',
+            '0002' => 'Alex Molina',
         ][$who];
 
         return view('Games.secret-santa-reveal', [
