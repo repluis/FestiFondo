@@ -33,6 +33,11 @@ class CampaignServiceProvider extends ServiceProvider
             \Src\Campaigns\Domain\Repositories\MemberRefundRepositoryInterface::class,
             \Src\Campaigns\Infrastructure\Repositories\EloquentMemberRefundRepository::class,
         );
+
+        $this->app->bind(
+            \Src\Campaigns\Domain\Repositories\CampaignBudgetRepositoryInterface::class,
+            \Src\Campaigns\Infrastructure\Repositories\EloquentCampaignBudgetRepository::class,
+        );
     }
 
     public function boot(): void

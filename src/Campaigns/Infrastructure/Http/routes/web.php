@@ -22,6 +22,12 @@ Route::prefix('v1/financial/campaigns')->middleware(['web', 'auth'])->group(func
     Route::post('/{uuid}/members/{memberOid}/refunds',  [CampaignController::class, 'storeRefund'])->name('campaigns.refunds.store');
     Route::delete('/{uuid}/refunds/{refundUuid}',       [CampaignController::class, 'cancelRefund'])->name('campaigns.refunds.cancel');
 
+    // Campaign budgets (apartados para compras futuras)
+    Route::post('/{uuid}/budgets',                    [CampaignController::class, 'storeBudget'])->name('campaigns.budgets.store');
+    Route::put('/{uuid}/budgets/{budgetUuid}',        [CampaignController::class, 'updateBudget'])->name('campaigns.budgets.update');
+    Route::post('/{uuid}/budgets/{budgetUuid}/buy',   [CampaignController::class, 'buyBudget'])->name('campaigns.budgets.buy');
+    Route::delete('/{uuid}/budgets/{budgetUuid}',     [CampaignController::class, 'cancelBudget'])->name('campaigns.budgets.cancel');
+
     // Campaign expenses (egresos)
     Route::post('/{uuid}/expenses',                 [CampaignController::class, 'storeExpense'])->name('campaigns.expenses.store');
     Route::delete('/{uuid}/expenses/{expenseUuid}', [CampaignController::class, 'cancelExpense'])->name('campaigns.expenses.cancel');

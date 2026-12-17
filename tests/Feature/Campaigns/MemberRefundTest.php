@@ -121,10 +121,10 @@ class MemberRefundTest extends TestCase
     {
         $this->refund(4)->assertStatus(201);
 
-        // Recaudado $10 − Gastado $0 − Devuelto $4 = Disponible $6
+        // Recaudado $10 − Gastado $0 − Devuelto $4 = En caja $6
         $this->get("/v1/financial/campaigns/{$this->campaign->uuid}")
             ->assertOk()
             ->assertSeeInOrder(['Devuelto', '$4.00'])
-            ->assertSeeInOrder(['Disponible', '$6.00']);
+            ->assertSeeInOrder(['En caja', '$6.00']);
     }
 }

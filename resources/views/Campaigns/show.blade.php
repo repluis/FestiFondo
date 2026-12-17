@@ -322,15 +322,100 @@
         </div>
     </div>
 
-    {{-- ── Egresos (gastos del dinero recaudado) ───────────────────────────── --}}
     @php
         $expenses      = $expenses ?? [];
+        $budgets       = $budgets ?? [];
         $totalSpent    = array_sum(array_column($expenses, 'amount'));
         $collectedCash = (float) $campaign['collected_amount'];
         $totalRefunded = (float) ($refunded ?? 0);
-        // Caja: lo que entró, menos lo gastado, menos lo devuelto a miembros
+        // En caja: lo que entró, menos lo gastado, menos lo devuelto a miembros
         $available     = round($collectedCash - $totalSpent - $totalRefunded, 2);
+        // Libre: lo que queda en caja si se hacen todas las compras apartadas
+        $totalReserved = round(array_sum(array_column($budgets, 'amount')), 2);
+        $free          = round($available - $totalReserved, 2);
+        $today         = now()->toDateString();
     @endphp
+
+    {{-- ── Apartados (dinero reservado para compras futuras) ────────────────── --}}
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">📌 Apartados</span>
+            <button class="btn btn-primary" onclick="openBudgetModal()">+ Apartar dinero</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.1rem;">
+            <div class="stat-card">
+                <div class="lbl">En caja</div>
+                <div class="val" style="color:{{ $available < 0 ? 'var(--color-error)' : 'var(--color-accent)' }};">
+                    {{ $available < 0 ? '-' : '' }}${{ number_format(abs($available), 2) }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="lbl">Apartado</div>
+                <div class="val" style="color:{{ $totalReserved > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">${{ number_format($totalReserved, 2) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="lbl">Libre</div>
+                <div class="val" style="color:{{ $free < 0 ? 'var(--color-error)' : 'var(--color-success)' }};">
+                    {{ $free < 0 ? '-' : '' }}${{ number_format(abs($free), 2) }}
+                </div>
+                @if($free < 0)
+                    <small style="color:var(--color-error);font-size:.72rem;">Falta dinero para todo lo apartado</small>
+                @else
+                    <small style="color:var(--color-text-muted);font-size:.72rem;">Si se hacen todas las compras</small>
+                @endif
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Para</th>
+                        <th>Fecha planeada</th>
+                        <th style="text-align:right;">Apartado</th>
+                        <th>Notas</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @forelse($budgets as $b)
+                @php $overdue = $b['planned_date'] && $b['planned_date'] < $today; @endphp
+                <tr>
+                    <td style="font-weight:500;color:var(--color-text-primary);">{{ $b['description'] }}</td>
+                    <td style="white-space:nowrap;font-size:.82rem;">
+                        {{ $b['planned_date'] ? \Carbon\Carbon::parse($b['planned_date'])->format('d/m/Y') : 'Sin fecha' }}
+                        @if($overdue)
+                            <br><span style="color:var(--color-warning);font-size:.75rem;font-weight:600;">⚠ Fecha pasada: ¿se compró?</span>
+                        @endif
+                    </td>
+                    <td style="text-align:right;font-weight:700;color:var(--color-warning);white-space:nowrap;">${{ number_format($b['amount'], 2) }}</td>
+                    <td style="font-size:.82rem;color:var(--color-text-muted);">{{ $b['notes'] ?? '—' }}</td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:.35rem;justify-content:flex-end;">
+                            <button class="btn btn-primary" style="background:var(--color-success);"
+                                data-budget='@json($b)' onclick="openBuyModal(JSON.parse(this.dataset.budget))">✓ Se compró</button>
+                            <button class="btn btn-ghost"
+                                data-budget='@json($b)' onclick="openBudgetModal(JSON.parse(this.dataset.budget))">Editar</button>
+                            <button class="btn btn-danger"
+                                data-uuid="{{ $b['uuid'] }}" data-label="{{ $b['description'] }} (${{ number_format($b['amount'], 2) }})"
+                                onclick="confirmCancelBudget(this.dataset.uuid, this.dataset.label)">Cancelar</button>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="5" style="padding:2rem 1rem;text-align:center;color:var(--color-text-muted);">
+                        No hay dinero apartado. Usa "+ Apartar dinero" para reservar para una compra futura (ej. una parrillada).
+                    </td>
+                </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- ── Egresos (gastos del dinero recaudado) ───────────────────────────── --}}
     <div class="card">
         <div class="card-header">
             <span class="card-title">🧾 Egresos</span>
@@ -351,7 +436,7 @@
                 <div class="val" style="color:{{ $totalRefunded > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">${{ number_format($totalRefunded, 2) }}</div>
             </div>
             <div class="stat-card">
-                <div class="lbl">Disponible</div>
+                <div class="lbl">En caja</div>
                 <div class="val" style="color:{{ $available < 0 ? 'var(--color-error)' : 'var(--color-accent)' }};">
                     {{ $available < 0 ? '-' : '' }}${{ number_format(abs($available), 2) }}
                 </div>
@@ -505,7 +590,7 @@
             <input class="form-control" id="refund-notes" maxlength="1000" placeholder="Opcional: motivo de la devolución…">
         </div>
         <p style="color:var(--color-text-muted);font-size:.78rem;margin-bottom:.9rem;line-height:1.5;">
-            Es dinero que sale de la caja y se le regresa al miembro: baja el <strong>Disponible</strong>.
+            Es dinero que sale de la caja y se le regresa al miembro: baja lo que hay <strong>En caja</strong>.
             Sus pagos, cuotas y moras no cambian.
         </p>
         <div style="display:flex;gap:.6rem;justify-content:flex-end;">
@@ -605,6 +690,87 @@
         <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.5rem;">
             <button class="btn btn-ghost" onclick="closeModal('modal-expense')">Cancelar</button>
             <button class="btn btn-primary" id="btn-save-expense" onclick="submitExpense()">Guardar egreso</button>
+        </div>
+    </div>
+</div>
+
+{{-- Apartar / editar apartado --}}
+<div class="modal-overlay" id="modal-budget">
+    <div class="modal">
+        <h3 id="budget-title">📌 Apartar dinero</h3>
+        <div id="budget-err" class="alert alert-error" style="display:none;"></div>
+        <div class="form-group">
+            <label>¿Para qué es?</label>
+            <input class="form-control" id="bud-description" maxlength="255" placeholder="Ej: Parrillada de fin de año">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div class="form-group">
+                <label>Monto a apartar</label>
+                <input type="number" class="form-control" id="bud-amount" step="0.01" min="0.01" placeholder="0.00" oninput="updateBudgetHint()">
+            </div>
+            <div class="form-group">
+                <label>Fecha planeada <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>
+                <input type="date" class="form-control" id="bud-date">
+            </div>
+        </div>
+        <small id="budget-hint" style="font-size:.78rem;display:block;margin:-.4rem 0 .8rem;"></small>
+        <div class="form-group">
+            <label>Notas</label>
+            <input class="form-control" id="bud-notes" maxlength="1000" placeholder="Opcional: qué incluye, quién compra…">
+        </div>
+        <p style="color:var(--color-text-muted);font-size:.78rem;margin-bottom:.9rem;line-height:1.5;">
+            El dinero no sale de la caja: solo se separa. Puedes editar el monto cuando sepas el precio real.
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-budget')">Cancelar</button>
+            <button class="btn btn-primary" id="btn-save-budget" onclick="submitBudget()">Apartar</button>
+        </div>
+    </div>
+</div>
+
+{{-- Se compró → egreso --}}
+<div class="modal-overlay" id="modal-buy">
+    <div class="modal">
+        <h3>✓ Se compró — <span id="buy-name" style="color:var(--color-success);"></span></h3>
+        <div id="buy-err" class="alert alert-error" style="display:none;"></div>
+        <div style="background:var(--color-bg-overlay);border-radius:var(--radius-md);padding:.8rem;margin-bottom:.9rem;font-size:.84rem;">
+            <span style="color:var(--color-text-muted);">Apartado:</span> <strong id="buy-reserved" style="color:var(--color-warning);"></strong>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <div class="form-group">
+                <label>¿Cuánto costó?</label>
+                <input type="number" class="form-control" id="buy-amount" step="0.01" min="0.01" oninput="updateBuyHint()">
+            </div>
+            <div class="form-group">
+                <label>Fecha de compra</label>
+                <input type="date" class="form-control" id="buy-date">
+            </div>
+        </div>
+        <small id="buy-hint" style="font-size:.78rem;display:block;margin:-.4rem 0 .8rem;"></small>
+        <div class="form-group">
+            <label>Notas</label>
+            <input class="form-control" id="buy-notes" maxlength="1000" placeholder="Opcional: tienda, quién compró…">
+        </div>
+        <p style="color:var(--color-text-muted);font-size:.78rem;margin-bottom:.9rem;line-height:1.5;">
+            Se registrará como <strong>egreso</strong> con el monto real y el apartado se cierra.
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-buy')">Cancelar</button>
+            <button class="btn btn-primary" id="btn-buy" style="background:var(--color-success);" onclick="submitBuy()">Registrar compra</button>
+        </div>
+    </div>
+</div>
+
+{{-- Cancelar apartado --}}
+<div class="modal-overlay" id="modal-cancel-budget">
+    <div class="modal" style="max-width:400px;">
+        <h3>Cancelar apartado</h3>
+        <p style="color:var(--color-text-secondary);margin-bottom:1.5rem;font-size:.9rem;line-height:1.6;">
+            ¿Al final no se compra <strong id="cancel-budget-label"></strong>? El dinero vuelve a quedar libre.
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-cancel-budget')">No</button>
+            <button class="btn btn-danger" id="btn-confirm-cancel-budget" onclick="submitCancelBudget()">Sí, cancelar</button>
         </div>
     </div>
 </div>
@@ -800,6 +966,166 @@ async function submitCancelExpense() {
         if (r.ok && j.status) setTimeout(() => location.reload(), 900);
     } catch { showToast('Error de conexión. No se modificó nada.', 'error'); }
     finally { btn.disabled = false; btn.textContent = 'Sí, anular'; }
+}
+
+// ── Apartados ─────────────────────────────────────────────────────────────────
+const BUDGETS_URL = '{{ route("campaigns.budgets.store", $campaign["uuid"]) }}';
+const CASH_FREE   = {{ $free }};   // libre actual (con todos los apartados)
+let _budget = null, _cancelBudgetUuid = null;
+
+const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function openBudgetModal(budget = null) {
+    _budget = budget;
+    document.getElementById('budget-title').textContent   = budget ? '✏️ Editar apartado' : '📌 Apartar dinero';
+    document.getElementById('btn-save-budget').textContent = budget ? 'Guardar cambios' : 'Apartar';
+    document.getElementById('bud-description').value = budget?.description ?? '';
+    document.getElementById('bud-amount').value      = budget ? Number(budget.amount).toFixed(2) : '';
+    document.getElementById('bud-date').value        = budget?.planned_date ?? '';
+    document.getElementById('bud-notes').value       = budget?.notes ?? '';
+    document.getElementById('budget-err').style.display = 'none';
+    updateBudgetHint();
+    openModal('modal-budget');
+    document.getElementById('bud-description').focus();
+}
+
+// Cuánto quedaría libre con este monto (al editar, se descuenta el monto anterior)
+function updateBudgetHint() {
+    const hint = document.getElementById('budget-hint');
+    const amt  = parseFloat(document.getElementById('bud-amount').value) || 0;
+    if (amt <= 0) { hint.textContent = ''; return; }
+    const freeAfter = CASH_FREE + (_budget ? Number(_budget.amount) : 0) - amt;
+    if (freeAfter < 0) {
+        hint.style.color = 'var(--color-error)';
+        hint.textContent = `⚠ No alcanza: faltarían $${Math.abs(freeAfter).toFixed(2)}. Igual puedes guardarlo para planear.`;
+    } else {
+        hint.style.color = 'var(--color-text-muted)';
+        hint.textContent = `Quedarían libres $${freeAfter.toFixed(2)}.`;
+    }
+}
+
+async function submitBudget() {
+    const err = document.getElementById('budget-err');
+    const payload = {
+        description:  document.getElementById('bud-description').value.trim(),
+        amount:       document.getElementById('bud-amount').value,
+        planned_date: document.getElementById('bud-date').value || null,
+        notes:        document.getElementById('bud-notes').value.trim() || null,
+    };
+    if (!payload.description || !(Number(payload.amount) > 0)) {
+        err.textContent = 'Escribe para qué es y un monto mayor a $0.';
+        err.style.display = 'block';
+        return;
+    }
+    const btn = document.getElementById('btn-save-budget'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+        const r = await fetch(_budget ? `${BUDGETS_URL}/${_budget.uuid}` : BUDGETS_URL, {
+            method: _budget ? 'PUT' : 'POST',
+            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const j = await r.json();
+        if (r.ok && j.status) {
+            closeModal('modal-budget');
+            showToast(j.message || 'Guardado. ✓', 'success');
+            setTimeout(() => location.reload(), 900);
+        } else {
+            err.textContent = j.message || 'No se pudo guardar.';
+            err.style.display = 'block';
+        }
+    } catch {
+        err.textContent = 'Error de conexión. No se guardó nada.';
+        err.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = label;
+    }
+}
+
+function openBuyModal(budget) {
+    _budget = budget;
+    document.getElementById('buy-name').textContent     = budget.description;
+    document.getElementById('buy-reserved').textContent = '$' + Number(budget.amount).toFixed(2);
+    document.getElementById('buy-amount').value         = Number(budget.amount).toFixed(2);
+    document.getElementById('buy-date').value           = todayISO();
+    document.getElementById('buy-notes').value          = budget.notes ?? '';
+    document.getElementById('buy-err').style.display    = 'none';
+    updateBuyHint();
+    openModal('modal-buy');
+    document.getElementById('buy-amount').select();
+}
+
+function updateBuyHint() {
+    const hint = document.getElementById('buy-hint');
+    const amt  = parseFloat(document.getElementById('buy-amount').value) || 0;
+    const diff = Math.round((Number(_budget.amount) - amt) * 100) / 100;
+    if (amt <= 0 || diff === 0) { hint.textContent = ''; return; }
+    hint.style.color = diff > 0 ? 'var(--color-success)' : 'var(--color-warning)';
+    hint.textContent = diff > 0
+        ? `Costó menos: $${diff.toFixed(2)} vuelven a quedar libres.`
+        : `Costó $${Math.abs(diff).toFixed(2)} más de lo apartado.`;
+}
+
+async function submitBuy() {
+    const err = document.getElementById('buy-err');
+    const payload = {
+        amount:       document.getElementById('buy-amount').value,
+        expense_date: document.getElementById('buy-date').value,
+        notes:        document.getElementById('buy-notes').value.trim() || null,
+    };
+    if (!(Number(payload.amount) > 0) || !payload.expense_date) {
+        err.textContent = 'Ingresa cuánto costó y la fecha de compra.';
+        err.style.display = 'block';
+        return;
+    }
+    const btn = document.getElementById('btn-buy');
+    btn.disabled = true; btn.textContent = 'Registrando…';
+    try {
+        const r = await fetch(`${BUDGETS_URL}/${_budget.uuid}/buy`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const j = await r.json();
+        if (r.ok && j.status) {
+            closeModal('modal-buy');
+            showToast(j.message || 'Compra registrada. ✓', 'success');
+            setTimeout(() => location.reload(), 900);
+        } else {
+            err.textContent = j.message || 'No se pudo registrar la compra.';
+            err.style.display = 'block';
+        }
+    } catch {
+        err.textContent = 'Error de conexión. No se guardó nada.';
+        err.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Registrar compra';
+    }
+}
+
+function confirmCancelBudget(uuid, label) {
+    _cancelBudgetUuid = uuid;
+    document.getElementById('cancel-budget-label').textContent = label;
+    openModal('modal-cancel-budget');
+}
+
+async function submitCancelBudget() {
+    const btn = document.getElementById('btn-confirm-cancel-budget');
+    btn.disabled = true; btn.textContent = 'Cancelando…';
+    try {
+        const r = await fetch(`${BUDGETS_URL}/${_cancelBudgetUuid}`, {
+            method: 'DELETE',
+            headers: {'X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+        });
+        const j = await r.json();
+        closeModal('modal-cancel-budget');
+        showToast(j.message || (r.ok ? 'Apartado cancelado.' : 'No se pudo cancelar.'), r.ok && j.status ? 'success' : 'error');
+        if (r.ok && j.status) setTimeout(() => location.reload(), 900);
+    } catch { showToast('Error de conexión. No se modificó nada.', 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Sí, cancelar'; }
 }
 
 // ── Activate Campaign ─────────────────────────────────────────────────────────

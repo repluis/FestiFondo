@@ -24,6 +24,11 @@ use Src\Campaigns\Infrastructure\Http\Requests\CreateMemberRefundRequest;
 use Src\Campaigns\Application\DTOs\DTOCreateMemberRefundRequest;
 use Src\Campaigns\Domain\Exceptions\MemberRefundExceedsPaidException;
 use Src\Campaigns\Domain\Exceptions\MemberRefundNotFoundException;
+use Src\Campaigns\Application\DTOs\DTOBuyCampaignBudgetRequest;
+use Src\Campaigns\Application\DTOs\DTOSaveCampaignBudgetRequest;
+use Src\Campaigns\Domain\Exceptions\CampaignBudgetNotFoundException;
+use Src\Campaigns\Infrastructure\Http\Requests\BuyCampaignBudgetRequest;
+use Src\Campaigns\Infrastructure\Http\Requests\SaveCampaignBudgetRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\CreateCampaignRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\EnrollMembersRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\UpdateCampaignRequest;
@@ -104,6 +109,7 @@ class CampaignController extends BaseController
             $lastExecution = $this->service->getLastProcessExecution($campaign->uuid);
             $expenses      = array_map(fn ($e) => $e->toArray(), $this->service->listExpenses($campaign->oid));
             $refunded      = $this->service->totalRefunded($campaign->oid);
+            $budgets       = array_map(fn ($b) => $b->toArray(), $this->service->listBudgets($campaign->oid));
 
             Log::info('[CampaignController::show] Success', ['uuid' => $uuid, 'members' => count($members)]);
 
@@ -113,6 +119,7 @@ class CampaignController extends BaseController
                 'lastExecution' => $lastExecution,
                 'expenses'      => $expenses,
                 'refunded'      => $refunded,
+                'budgets'       => $budgets,
             ]);
 
         } catch (CampaignNotFoundException $e) {
@@ -404,6 +411,104 @@ class CampaignController extends BaseController
         } catch (\Throwable $e) {
             Log::error('[CampaignController::cancelRefund] Error', ['error' => $e->getMessage()]);
             return response()->json(['status' => false, 'message' => 'No se pudo anular la devolución. Intenta de nuevo.'], 500);
+        }
+    }
+
+    // ── Apartados ────────────────────────────────────────────────────────────
+
+    public function storeBudget(SaveCampaignBudgetRequest $request, string $uuid): JsonResponse
+    {
+        Log::info('[CampaignController::storeBudget] Request received', ['uuid' => $uuid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $dto      = DTOSaveCampaignBudgetRequest::fromArray($request->validated(), $campaign->oid, $this->authUserOid());
+            $budget   = $this->service->createBudget($dto);
+
+            $this->writeAuditLog('campaign_budgets', 'created', $budget->oid, $budget->uuid, null, $budget->toArray());
+
+            return response()->json(['status' => true, 'message' => 'Dinero apartado.', 'data' => $budget->toArray()], 201);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::storeBudget] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo apartar el dinero. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function updateBudget(SaveCampaignBudgetRequest $request, string $uuid, string $budgetUuid): JsonResponse
+    {
+        Log::info('[CampaignController::updateBudget] Request received', ['uuid' => $uuid, 'budget_uuid' => $budgetUuid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $dto      = DTOSaveCampaignBudgetRequest::fromArray($request->validated(), $campaign->oid, $this->authUserOid());
+            $budget   = $this->service->updateBudget($budgetUuid, $dto);
+
+            $this->writeAuditLog('campaign_budgets', 'updated', $budget->oid, $budget->uuid, null, $budget->toArray());
+
+            return response()->json(['status' => true, 'message' => 'Apartado actualizado.', 'data' => $budget->toArray()]);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (CampaignBudgetNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'El apartado no existe o ya se cerró.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::updateBudget] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo actualizar el apartado. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function buyBudget(BuyCampaignBudgetRequest $request, string $uuid, string $budgetUuid): JsonResponse
+    {
+        Log::info('[CampaignController::buyBudget] Request received', ['uuid' => $uuid, 'budget_uuid' => $budgetUuid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $dto      = DTOBuyCampaignBudgetRequest::fromArray($request->validated(), $campaign->oid, $budgetUuid, $this->authUserOid());
+            $expense  = $this->service->buyBudget($dto);
+
+            $this->writeAuditLog('campaign_budgets', 'bought', null, $budgetUuid, null, ['expense' => $expense->toArray()]);
+
+            return response()->json(['status' => true, 'message' => 'Compra registrada como egreso.', 'data' => $expense->toArray()], 201);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (CampaignBudgetNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'El apartado no existe o ya se cerró.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::buyBudget] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo registrar la compra. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function cancelBudget(string $uuid, string $budgetUuid): JsonResponse
+    {
+        Log::info('[CampaignController::cancelBudget] Request received', ['uuid' => $uuid, 'budget_uuid' => $budgetUuid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $budget   = $this->service->cancelBudget($campaign->oid, $budgetUuid, $this->authUserOid());
+
+            $this->writeAuditLog('campaign_budgets', 'cancelled', $budget->oid, $budget->uuid, $budget->toArray(), ['budget_status' => 'cancelled']);
+
+            return response()->json(['status' => true, 'message' => 'Apartado cancelado. El dinero quedó libre.']);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (CampaignBudgetNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'El apartado no existe o ya se cerró.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::cancelBudget] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo cancelar el apartado. Intenta de nuevo.'], 500);
         }
     }
 

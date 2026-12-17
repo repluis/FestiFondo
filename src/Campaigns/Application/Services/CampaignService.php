@@ -23,6 +23,14 @@ use Src\Campaigns\Application\UseCases\CreateMemberRefundUseCase;
 use Src\Campaigns\Application\UseCases\CancelMemberRefundUseCase;
 use Src\Campaigns\Application\DTOs\DTOCreateMemberRefundRequest;
 use Src\Campaigns\Application\DTOs\DTOMemberRefundResponse;
+use Src\Campaigns\Application\DTOs\DTOBuyCampaignBudgetRequest;
+use Src\Campaigns\Application\DTOs\DTOCampaignBudgetResponse;
+use Src\Campaigns\Application\DTOs\DTOSaveCampaignBudgetRequest;
+use Src\Campaigns\Application\UseCases\BuyCampaignBudgetUseCase;
+use Src\Campaigns\Application\UseCases\CancelCampaignBudgetUseCase;
+use Src\Campaigns\Application\UseCases\CreateCampaignBudgetUseCase;
+use Src\Campaigns\Application\UseCases\ListCampaignBudgetsUseCase;
+use Src\Campaigns\Application\UseCases\UpdateCampaignBudgetUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignMembersUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignsUseCase;
 use Src\Campaigns\Application\UseCases\RemoveCampaignMemberUseCase;
@@ -49,7 +57,40 @@ class CampaignService
         private readonly GetCampaignRefundedTotalUseCase $refundedTotalUseCase,
         private readonly CreateMemberRefundUseCase      $createRefundUseCase,
         private readonly CancelMemberRefundUseCase      $cancelRefundUseCase,
+        private readonly CreateCampaignBudgetUseCase    $createBudgetUseCase,
+        private readonly ListCampaignBudgetsUseCase     $listBudgetsUseCase,
+        private readonly UpdateCampaignBudgetUseCase    $updateBudgetUseCase,
+        private readonly BuyCampaignBudgetUseCase       $buyBudgetUseCase,
+        private readonly CancelCampaignBudgetUseCase    $cancelBudgetUseCase,
     ) {}
+
+    // ── Apartados ────────────────────────────────────────────────────────────
+
+    public function createBudget(DTOSaveCampaignBudgetRequest $dto): DTOCampaignBudgetResponse
+    {
+        return $this->createBudgetUseCase->execute($dto);
+    }
+
+    /** @return DTOCampaignBudgetResponse[] */
+    public function listBudgets(int $campaignOid): array
+    {
+        return $this->listBudgetsUseCase->execute($campaignOid);
+    }
+
+    public function updateBudget(string $budgetUuid, DTOSaveCampaignBudgetRequest $dto): DTOCampaignBudgetResponse
+    {
+        return $this->updateBudgetUseCase->execute($budgetUuid, $dto);
+    }
+
+    public function buyBudget(DTOBuyCampaignBudgetRequest $dto): DTOCampaignExpenseResponse
+    {
+        return $this->buyBudgetUseCase->execute($dto);
+    }
+
+    public function cancelBudget(int $campaignOid, string $budgetUuid, int $userOid): DTOCampaignBudgetResponse
+    {
+        return $this->cancelBudgetUseCase->execute($campaignOid, $budgetUuid, $userOid);
+    }
 
     public function totalRefunded(int $campaignOid): float
     {
