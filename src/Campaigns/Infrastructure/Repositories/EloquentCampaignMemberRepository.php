@@ -94,7 +94,7 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
             $query->leftJoin(
                 DB::raw("(SELECT member_oid,
                                   COALESCE(SUM(amount), 0) AS total_paid_in_campaign,
-                                  MAX(transaction_date)    AS last_payment_date
+                                  MAX(transaction_date) FILTER (WHERE amount > 0) AS last_payment_date
                            FROM transactions
                            WHERE transaction_type = 'income'
                              AND status = true
@@ -171,6 +171,17 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
             ->get()
             ->map(fn($r) => (array) $r)
             ->all();
+    }
+
+    public function totalRefunded(int $campaignOid): float
+    {
+        // Las devoluciones son transacciones 'income' con monto negativo
+        return round(abs((float) DB::table('transactions')
+            ->where('campaign_oid', $campaignOid)
+            ->where('transaction_type', 'income')
+            ->where('status', true)
+            ->where('amount', '<', 0)
+            ->sum('amount')), 2);
     }
 
     public function availableMembers(int $campaignOid): array

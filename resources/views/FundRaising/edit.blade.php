@@ -89,8 +89,8 @@
                     </div>
 
                     <div>
-                        <x-form.input label="Target Amount (USD)" name="target_amount" type="number"
-                                      value="{{ $campaign['target_amount'] }}" :required="true" />
+                        <x-form.input label="Meta (USD) — opcional" name="target_amount" type="number"
+                                      placeholder="Sin meta" value="{{ ($campaign['target_amount'] ?? 0) > 0 ? $campaign['target_amount'] : '' }}" />
                         <span class="field-error" id="err-target_amount"></span>
                     </div>
 

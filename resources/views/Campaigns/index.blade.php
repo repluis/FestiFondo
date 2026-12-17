@@ -141,7 +141,7 @@
                     </td>
                     <td>
                         <span style="color:var(--color-success);font-weight:600;">${{ number_format($c['collected_amount'],2) }}</span>
-                        <span style="color:var(--color-text-muted);"> / ${{ number_format($c['target_amount'],2) }}</span>
+                        <span style="color:var(--color-text-muted);"> / {{ $c['target_amount'] > 0 ? '$'.number_format($c['target_amount'],2) : 'sin meta' }}</span>
                     </td>
                     <td style="font-size:.82rem;color:var(--color-text-muted);">{{ $c['start_date'] }}</td>
                     <td style="font-size:.82rem;color:var(--color-text-muted);">{{ $c['end_date'] ?? '—' }}</td>
@@ -195,8 +195,8 @@
                 <textarea class="form-control" id="c_desc" rows="2" placeholder="What is this campaign for?"></textarea>
             </div>
             <div class="form-group">
-                <label>Target Amount (USD) <span style="color:var(--color-error);">*</span></label>
-                <input class="form-control" id="c_target" type="number" step="0.01" placeholder="0.00">
+                <label>Meta (USD) <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>
+                <input class="form-control" id="c_target" type="number" step="0.01" min="0" placeholder="Sin meta">
                 <span class="field-error" id="err-target_amount"></span>
             </div>
             <div></div>

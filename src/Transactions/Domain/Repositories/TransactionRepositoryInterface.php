@@ -22,4 +22,14 @@ interface TransactionRepositoryInterface
     public function getTotalPaidByMember(int $memberOid): float;
     public function updateTransactionAuditSnapshot(string $uuid, array $fields): void;
     public function createTransactionDetail(array $data): void;
+
+    // ── Devoluciones ─────────────────────────────────────────────────────────
+    /** Neto pagado por el miembro en la campaña (pagos − devoluciones). */
+    public function getNetPaidByMemberInCampaign(int $memberOid, int $campaignOid): float;
+    /** Cuotas con algo pagado, la más reciente primero. */
+    public function getPaidFeesByMemberInCampaign(int $memberOid, int $campaignOid): array;
+    /** Moras con algo pagado, la más reciente primero. */
+    public function getPaidPenaltiesByMemberInCampaign(int $memberOid, int $campaignOid): array;
+    public function revertPaymentOnFee(int $feeId, float $amountPaid, float $newBalance): void;
+    public function revertPaymentOnPenalty(int $penaltyId, float $amountPaid, float $newBalance): void;
 }

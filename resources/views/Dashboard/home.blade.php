@@ -52,10 +52,16 @@
                         </div>
                         <span style="font-size:.85rem; color:var(--color-text-secondary);">
                             <strong style="color:var(--color-success);">${{ number_format($c->collectedAmount, 2) }}</strong>
-                            de ${{ number_format($c->targetAmount, 2) }} · {{ $c->percent() }}%
+                            @if($c->targetAmount > 0)
+                                de ${{ number_format($c->targetAmount, 2) }} · {{ $c->percent() }}%
+                            @else
+                                recaudado · sin meta
+                            @endif
                         </span>
                     </div>
-                    <div class="dash-progress"><div style="width: {{ $c->percent() }}%;"></div></div>
+                    @if($c->targetAmount > 0)
+                        <div class="dash-progress"><div style="width: {{ $c->percent() }}%;"></div></div>
+                    @endif
                     <div style="display:flex; justify-content:space-between; gap:.5rem; flex-wrap:wrap; margin-top:.5rem; font-size:.78rem; color:var(--color-text-muted);">
                         <span>👥 {{ $c->membersCount }} miembros · cuota ${{ number_format($c->monthlyFee, 2) }}/mes</span>
                         <span>

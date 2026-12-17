@@ -28,8 +28,9 @@
         .badge{display:inline-flex;align-items:center;padding:.2rem .7rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:600;text-transform:capitalize;}
         .badge-draft{background:#1e293b;color:#94a3b8;} .badge-active{background:var(--color-success-bg);color:var(--color-success);}
         .badge-completed{background:var(--color-info-bg);color:var(--color-info);} .badge-cancelled{background:var(--color-error-bg);color:var(--color-error);}
-        .cards-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
-        @media(max-width:900px){.cards-row{grid-template-columns:1fr 1fr;}}
+        .cards-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;}
+        @media(max-width:1100px){.cards-row{grid-template-columns:repeat(3,1fr);}}
+        @media(max-width:700px){.cards-row{grid-template-columns:1fr 1fr;}}
         .stat-card{background:var(--color-bg-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:1.1rem 1.25rem;}
         .stat-card .lbl{font-size:.72rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;}
         .stat-card .val{font-size:1.3rem;font-weight:700;}
@@ -112,26 +113,40 @@
             ? min(100, round(($campaign['collected_amount'] / $campaign['target_amount']) * 100, 1))
             : 0;
         $remaining = max(0, $campaign['target_amount'] - $campaign['collected_amount']);
+        $hasTarget = $campaign['target_amount'] > 0;
     @endphp
 
     {{-- Stats --}}
     <div class="cards-row">
         <div class="stat-card">
-            <div class="lbl">Target</div>
-            <div class="val" style="color:var(--color-accent);">${{ number_format($campaign['target_amount'], 2) }}</div>
+            <div class="lbl">Meta</div>
+            @if($hasTarget)
+                <div class="val" style="color:var(--color-accent);">${{ number_format($campaign['target_amount'], 2) }}</div>
+            @else
+                <div class="val" style="color:var(--color-text-muted);">Sin meta</div>
+            @endif
         </div>
         <div class="stat-card">
-            <div class="lbl">Collected</div>
+            <div class="lbl">Recaudado</div>
             <div class="val" style="color:var(--color-success);">${{ number_format($campaign['collected_amount'], 2) }}</div>
-            <div class="progress-bar-bg" style="margin-top:.5rem;"><div class="progress-bar-fill" style="width:{{ $pct }}%;"></div></div>
-            <small style="color:var(--color-text-muted);font-size:.72rem;">{{ $pct }}%</small>
+            @if($hasTarget)
+                <div class="progress-bar-bg" style="margin-top:.5rem;"><div class="progress-bar-fill" style="width:{{ $pct }}%;"></div></div>
+                <small style="color:var(--color-text-muted);font-size:.72rem;">{{ $pct }}%</small>
+            @endif
         </div>
         <div class="stat-card">
-            <div class="lbl">Remaining</div>
-            <div class="val" style="color:var(--color-warning);">${{ number_format($remaining, 2) }}</div>
+            <div class="lbl">Devuelto</div>
+            <div class="val" style="color:{{ ($refunded ?? 0) > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">${{ number_format($refunded ?? 0, 2) }}</div>
+            @if(($refunded ?? 0) > 0)
+                <small style="color:var(--color-text-muted);font-size:.72rem;">Ya descontado de lo recaudado</small>
+            @endif
         </div>
         <div class="stat-card">
-            <div class="lbl">Members</div>
+            <div class="lbl">Falta</div>
+            <div class="val" style="color:{{ $hasTarget ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">{{ $hasTarget ? '$'.number_format($remaining, 2) : '—' }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Miembros</div>
             <div class="val" style="color:var(--color-primary-light);">{{ count($members) }}</div>
         </div>
     </div>
@@ -274,6 +289,14 @@
                                 {{ $tb }}, {{ $fb }}, {{ $pb }},
                                 {{ $campaign['oid'] }}
                             )">Pay</button>
+                            @endif
+                            @if($tp > 0)
+                            <button class="btn btn-ghost" style="color:var(--color-warning);border-color:var(--color-warning);"
+                                onclick="openRefundModal(
+                                {{ $m['member_oid'] }},
+                                '{{ addslashes(($m['first_name'] ?? '').' '.($m['last_name'] ?? '')) }}',
+                                {{ $tp }}
+                            )">Devolver</button>
                             @endif
                             <button class="btn btn-danger" onclick="confirmRemove('{{ $m['cm_uuid'] }}','{{ addslashes(($m['first_name'] ?? '').' '.($m['last_name'] ?? '')) }}')">Remove</button>
                         </div>
@@ -434,6 +457,42 @@
         <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.5rem;">
             <button class="btn btn-ghost" onclick="closeModal('modal-pay')">Cancel</button>
             <button class="btn btn-primary" id="btn-pay" onclick="submitPayment()">Apply Payment</button>
+        </div>
+    </div>
+</div>
+
+{{-- Devolver --}}
+<div class="modal-overlay" id="modal-refund">
+    <div class="modal">
+        <h3>Devolver — <span id="refund-name" style="color:var(--color-warning);"></span></h3>
+        <div id="refund-err" class="alert alert-error" style="display:none;"></div>
+        <div style="background:var(--color-bg-overlay);border-radius:var(--radius-md);padding:.8rem;margin-bottom:.9rem;font-size:.84rem;">
+            <span style="color:var(--color-text-muted);">Pagado en la campaña (máximo a devolver):</span>
+            <strong id="refund-max" style="color:var(--color-success);"></strong>
+        </div>
+        <div class="form-group">
+            <label>Monto a devolver</label>
+            <div style="display:flex;gap:.5rem;">
+                <input type="number" class="form-control" id="refund-amount" step="0.01" min="0.01" oninput="updateRefundHint()">
+                <button class="btn btn-ghost" type="button" onclick="setRefundTotal()" style="white-space:nowrap;">Todo</button>
+            </div>
+            <small id="refund-hint" style="font-size:.78rem;margin-top:.2rem;display:block;"></small>
+        </div>
+        <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" class="form-control" id="refund-date">
+        </div>
+        <div class="form-group">
+            <label>Notas</label>
+            <input class="form-control" id="refund-notes" maxlength="500" placeholder="Opcional: motivo de la devolución…">
+        </div>
+        <p style="color:var(--color-text-muted);font-size:.78rem;margin-bottom:.9rem;line-height:1.5;">
+            Lo devuelto se descuenta de lo recaudado y las cuotas/moras que cubría vuelven a quedar pendientes
+            (primero las cuotas más recientes).
+        </p>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="closeModal('modal-refund')">Cancelar</button>
+            <button class="btn btn-danger" id="btn-refund" onclick="submitRefund()">Devolver</button>
         </div>
     </div>
 </div>
@@ -995,6 +1054,84 @@ async function submitPayment() {
     finally { btn.disabled=false; btn.textContent='Apply Payment'; }
 }
 
+// ── Devolver ─────────────────────────────────────────────────────────────────
+const REFUND_URL = '{{ route("transactions.refund") }}';
+let _refundMbr = null, _refundMax = 0;
+
+function openRefundModal(memberOid, name, maxAmount) {
+    _refundMbr = memberOid; _refundMax = maxAmount;
+    document.getElementById('refund-name').textContent  = name;
+    document.getElementById('refund-max').textContent   = '$' + maxAmount.toFixed(2);
+    document.getElementById('refund-amount').value      = '';
+    document.getElementById('refund-notes').value       = '';
+    const d = new Date();
+    document.getElementById('refund-date').value =
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    document.getElementById('refund-err').style.display = 'none';
+    updateRefundHint();
+    openModal('modal-refund');
+    document.getElementById('refund-amount').focus();
+}
+
+function setRefundTotal() {
+    document.getElementById('refund-amount').value = _refundMax.toFixed(2);
+    updateRefundHint();
+}
+
+function updateRefundHint() {
+    const hint = document.getElementById('refund-hint');
+    const amt  = parseFloat(document.getElementById('refund-amount').value) || 0;
+    if (amt <= 0) { hint.textContent = ''; return; }
+    if (amt > _refundMax + 0.001) {
+        hint.style.color = 'var(--color-error)';
+        hint.textContent = `No puede superar $${_refundMax.toFixed(2)}.`;
+    } else if (Math.abs(amt - _refundMax) < 0.005) {
+        hint.style.color = 'var(--color-warning)';
+        hint.textContent = 'Devolución total.';
+    } else {
+        hint.style.color = 'var(--color-text-muted)';
+        hint.textContent = `Devolución parcial — quedarán $${(_refundMax - amt).toFixed(2)} pagados.`;
+    }
+}
+
+async function submitRefund() {
+    const err = document.getElementById('refund-err');
+    err.style.display = 'none';
+    const amt = parseFloat(document.getElementById('refund-amount').value);
+    if (!amt || amt <= 0 || amt > _refundMax + 0.001) {
+        err.textContent = `Ingresa un monto entre $0.01 y $${_refundMax.toFixed(2)}.`;
+        err.style.display = 'block';
+        return;
+    }
+    const btn = document.getElementById('btn-refund');
+    btn.disabled = true; btn.textContent = 'Devolviendo…';
+    try {
+        const r = await fetch(REFUND_URL, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+            body: JSON.stringify({
+                member_oid: _refundMbr, campaign_oid: {{ $campaign['oid'] }},
+                amount: amt, transaction_date: document.getElementById('refund-date').value,
+                notes: document.getElementById('refund-notes').value.trim() || null,
+            }),
+        });
+        const j = await r.json();
+        if (r.ok && j.status) {
+            closeModal('modal-refund');
+            showToast(`Devolución de $${amt.toFixed(2)} registrada. ✓`, 'success');
+            setTimeout(() => location.reload(), 1200);
+        } else {
+            err.textContent = j.message || 'No se pudo registrar la devolución.';
+            err.style.display = 'block';
+        }
+    } catch {
+        err.textContent = 'Error de conexión. No se guardó nada.';
+        err.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Devolver';
+    }
+}
+
 function showBanner(msg){
     const el=document.getElementById('members-alert');
     el.textContent=msg; el.style.display='block';
@@ -1053,14 +1190,14 @@ async function openHistory(memberOid, name) {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map((t, i) => `
+                    ${rows.map((t, i) => { const amt = parseFloat(t.amount || 0), isRefund = amt < 0; return `
                     <tr style="border-bottom:1px solid var(--color-border);">
                         <td style="padding:.6rem .75rem;color:var(--color-text-muted);font-size:.78rem;">${i + 1}</td>
                         <td style="padding:.6rem .75rem;color:var(--color-text-secondary);">${t.transaction_date ?? '—'}</td>
-                        <td style="padding:.6rem .75rem;text-align:right;font-weight:700;color:var(--color-success);">$${parseFloat(t.amount || 0).toFixed(2)}</td>
+                        <td style="padding:.6rem .75rem;text-align:right;font-weight:700;color:${isRefund ? 'var(--color-warning)' : 'var(--color-success)'};">${isRefund ? '-' : ''}$${Math.abs(amt).toFixed(2)}</td>
                         <td style="padding:.6rem .75rem;">
-                            <span style="font-size:.75rem;padding:.15rem .55rem;border-radius:9999px;background:var(--color-success-bg);color:var(--color-success);">
-                                ${t.transaction_type ?? 'income'}
+                            <span style="font-size:.75rem;padding:.15rem .55rem;border-radius:9999px;background:${isRefund ? 'var(--color-warning-bg)' : 'var(--color-success-bg)'};color:${isRefund ? 'var(--color-warning)' : 'var(--color-success)'};">
+                                ${isRefund ? 'devolución' : (t.transaction_type ?? 'income')}
                             </span>
                         </td>
                         <td style="padding:.6rem .75rem;color:var(--color-text-muted);font-size:.8rem;">${t.notes ?? '—'}</td>

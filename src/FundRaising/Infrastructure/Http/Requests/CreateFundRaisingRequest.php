@@ -18,7 +18,7 @@ class CreateFundRaisingRequest extends FormRequest
         return [
             'name'            => 'required|string|max:200',
             'description'     => 'nullable|string|max:2000',
-            'target_amount'   => 'required|numeric|min:0.01',
+            'target_amount'   => 'nullable|numeric|min:0',
             'start_date'      => 'required|date_format:Y-m-d',
             'end_date'        => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
             'member_oids'     => 'nullable|array',
@@ -30,8 +30,7 @@ class CreateFundRaisingRequest extends FormRequest
     {
         return [
             'name.required'          => 'The campaign name is required.',
-            'target_amount.required' => 'The target amount is required.',
-            'target_amount.min'      => 'The target amount must be greater than zero.',
+            'target_amount.min'      => 'The target amount cannot be negative.',
             'start_date.required'    => 'The start date is required.',
             'start_date.date_format' => 'The start date must be in YYYY-MM-DD format.',
             'end_date.after_or_equal' => 'The end date must be on or after the start date.',

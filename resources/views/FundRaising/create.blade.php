@@ -71,8 +71,8 @@
                     </div>
 
                     <div>
-                        <x-form.input label="Target Amount (USD)" name="target_amount" type="number"
-                                      placeholder="0.00" :required="true" />
+                        <x-form.input label="Meta (USD) — opcional" name="target_amount" type="number"
+                                      placeholder="Sin meta" />
                         <span class="field-error" id="err-target_amount"></span>
                     </div>
 

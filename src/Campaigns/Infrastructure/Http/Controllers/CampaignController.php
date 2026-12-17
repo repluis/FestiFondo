@@ -99,6 +99,7 @@ class CampaignController extends BaseController
             $members       = $this->service->listCampaignMembers($campaign->oid);
             $lastExecution = $this->service->getLastProcessExecution($campaign->uuid);
             $expenses      = array_map(fn ($e) => $e->toArray(), $this->service->listExpenses($campaign->oid));
+            $refunded      = $this->service->totalRefunded($campaign->oid);
 
             Log::info('[CampaignController::show] Success', ['uuid' => $uuid, 'members' => count($members)]);
 
@@ -107,6 +108,7 @@ class CampaignController extends BaseController
                 'members'       => $members,
                 'lastExecution' => $lastExecution,
                 'expenses'      => $expenses,
+                'refunded'      => $refunded,
             ]);
 
         } catch (CampaignNotFoundException $e) {

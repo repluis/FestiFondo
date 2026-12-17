@@ -40,14 +40,24 @@ class CreateCampaignHttpTest extends TestCase
         $response->assertStatus(422)->assertJsonValidationErrors(['name']);
     }
 
-    public function test_returns_422_when_target_amount_is_below_minimum(): void
+    public function test_returns_422_when_target_amount_is_negative(): void
     {
         $response = $this->postJson(
             '/v1/financial/campaigns',
-            $this->validStorePayload(['target_amount' => 0.00])
+            $this->validStorePayload(['target_amount' => -5])
         );
 
         $response->assertStatus(422)->assertJsonValidationErrors(['target_amount']);
+    }
+
+    public function test_target_amount_is_optional_and_defaults_to_zero(): void
+    {
+        $this->service->shouldReceive('create')->once()
+            ->with(Mockery::on(fn ($dto) => $dto->targetAmount === 0.0))
+            ->andReturn($this->makeCampaignDto(['name' => 'Sin meta']));
+
+        $this->postJson('/v1/financial/campaigns', $this->validStorePayload(['target_amount' => null]))
+            ->assertStatus(201);
     }
 
     public function test_returns_422_when_due_day_exceeds_28(): void

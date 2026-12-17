@@ -72,8 +72,8 @@
                 <textarea class="form-control" id="f_desc" rows="3">{{ $campaign['description'] }}</textarea>
             </div>
             <div class="form-group">
-                <label>Target Amount (USD) <span style="color:var(--color-error);">*</span></label>
-                <input class="form-control" id="f_target" type="number" step="0.01" value="{{ $campaign['target_amount'] }}">
+                <label>Meta (USD) <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>
+                <input class="form-control" id="f_target" type="number" step="0.01" min="0" placeholder="Sin meta" value="{{ $campaign['target_amount'] > 0 ? $campaign['target_amount'] : '' }}">
                 <span class="field-error" id="err-target_amount"></span>
             </div>
             <div class="form-group">
@@ -144,7 +144,7 @@ async function submitUpdate() {
             body: JSON.stringify({
                 name:                document.getElementById('f_name').value.trim(),
                 description:         document.getElementById('f_desc').value.trim()||null,
-                target_amount:       parseFloat(document.getElementById('f_target').value),
+                target_amount:       parseFloat(document.getElementById('f_target').value) || null,
                 monthly_fee_amount:  parseFloat(document.getElementById('f_fee').value),
                 daily_penalty_rate:  parseFloat(document.getElementById('f_penalty').value),
                 due_day:             parseInt(document.getElementById('f_due_day').value),

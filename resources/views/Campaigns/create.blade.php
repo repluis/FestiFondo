@@ -77,8 +77,8 @@
                 <textarea class="form-control" id="f_desc" rows="3" placeholder="What is this campaign for?"></textarea>
             </div>
             <div class="form-group">
-                <label>Target Amount (USD) <span style="color:var(--color-error);">*</span></label>
-                <input class="form-control" id="f_target" type="number" step="0.01" placeholder="0.00">
+                <label>Meta (USD) <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>
+                <input class="form-control" id="f_target" type="number" step="0.01" min="0" placeholder="Sin meta">
                 <span class="field-error" id="err-target_amount"></span>
             </div>
             <div></div>

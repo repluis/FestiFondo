@@ -14,6 +14,8 @@ use Src\Transactions\Domain\Exceptions\TransactionException;
 use Src\Transactions\Domain\Exceptions\TransactionNotFoundException;
 use Src\Transactions\Infrastructure\Http\Requests\ApplyPaymentRequest;
 use Src\Transactions\Infrastructure\Http\Requests\CreateTransactionRequest;
+use Src\Transactions\Infrastructure\Http\Requests\RefundPaymentRequest;
+use Src\Transactions\Application\DTOs\DTORefundPaymentRequest;
 use Src\Shared\Infrastructure\Http\Controllers\BaseController;
 
 class TransactionController extends BaseController
@@ -133,6 +135,40 @@ class TransactionController extends BaseController
         } catch (\Throwable $e) {
             $this->writeAuditLog('transactions', 'payment_failed', null, null, null, null, $e->getMessage());
             Log::error('[TransactionController::applyPayment] Unexpected error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json(['status' => false, 'message' => 'An unexpected error occurred. Please try again.'], 500);
+        }
+    }
+
+    public function refundPayment(RefundPaymentRequest $request): JsonResponse
+    {
+        Log::info('[TransactionController::refundPayment] Request received', [
+            'member_oid'   => $request->member_oid,
+            'campaign_oid' => $request->campaign_oid,
+            'amount'       => $request->amount,
+        ]);
+
+        try {
+            $dto    = DTORefundPaymentRequest::fromRequest($request, $this->authUserOid());
+            $result = $this->service->refundPayment($dto);
+
+            $this->writeAuditLog('transactions', 'payment_refunded', null, $result['transaction_uuid'], null, $result);
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Devolución registrada.',
+                'data'    => $result,
+            ]);
+
+        } catch (InvalidTransactionAmountException $e) {
+            Log::warning('[TransactionController::refundPayment] Invalid amount', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => $e->getMessage()], 422);
+
+        } catch (\Throwable $e) {
+            $this->writeAuditLog('transactions', 'refund_failed', null, null, null, null, $e->getMessage());
+            Log::error('[TransactionController::refundPayment] Unexpected error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

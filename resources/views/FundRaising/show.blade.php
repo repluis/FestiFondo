@@ -89,22 +89,25 @@
 
 {{-- Stats row --}}
 <div class="cards-row">
+    @php $hasTarget = $campaign['target_amount'] > 0; @endphp
     <div class="stat-card">
-        <div class="lbl">Target</div>
-        <div class="val" style="color:var(--color-accent);">${{ number_format($campaign['target_amount'], 2) }}</div>
+        <div class="lbl">Meta</div>
+        <div class="val" style="color:{{ $hasTarget ? 'var(--color-accent)' : 'var(--color-text-muted)' }};">{{ $hasTarget ? '$'.number_format($campaign['target_amount'], 2) : 'Sin meta' }}</div>
     </div>
     <div class="stat-card">
-        <div class="lbl">Collected</div>
+        <div class="lbl">Recaudado</div>
         <div class="val" style="color:var(--color-success);">${{ number_format($campaign['collected_amount'], 2) }}</div>
-        <div class="progress-bar-bg" style="margin-top:.5rem;"><div class="progress-bar-fill" style="width:{{ $pct }}%;"></div></div>
-        <small style="color:var(--color-text-muted);font-size:.72rem;">{{ $pct }}%</small>
+        @if($hasTarget)
+            <div class="progress-bar-bg" style="margin-top:.5rem;"><div class="progress-bar-fill" style="width:{{ $pct }}%;"></div></div>
+            <small style="color:var(--color-text-muted);font-size:.72rem;">{{ $pct }}%</small>
+        @endif
     </div>
     <div class="stat-card">
-        <div class="lbl">Remaining</div>
-        <div class="val" style="color:var(--color-warning);">${{ number_format($remaining, 2) }}</div>
+        <div class="lbl">Falta</div>
+        <div class="val" style="color:{{ $hasTarget ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">{{ $hasTarget ? '$'.number_format($remaining, 2) : '—' }}</div>
     </div>
     <div class="stat-card">
-        <div class="lbl">Members</div>
+        <div class="lbl">Miembros</div>
         <div class="val" style="color:var(--color-primary-light);">{{ count($members) }}</div>
     </div>
 </div>

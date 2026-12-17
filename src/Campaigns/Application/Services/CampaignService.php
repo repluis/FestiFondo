@@ -18,6 +18,7 @@ use Src\Campaigns\Application\UseCases\EnrollMembersUseCase;
 use Src\Campaigns\Application\UseCases\GetAvailableMembersUseCase;
 use Src\Campaigns\Application\UseCases\GetLastProcessExecutionUseCase;
 use Src\Campaigns\Application\UseCases\GetMemberTransactionsUseCase;
+use Src\Campaigns\Application\UseCases\GetCampaignRefundedTotalUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignMembersUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignsUseCase;
 use Src\Campaigns\Application\UseCases\RemoveCampaignMemberUseCase;
@@ -41,7 +42,13 @@ class CampaignService
         private readonly CreateCampaignExpenseUseCase   $createExpenseUseCase,
         private readonly ListCampaignExpensesUseCase    $listExpensesUseCase,
         private readonly CancelCampaignExpenseUseCase   $cancelExpenseUseCase,
+        private readonly GetCampaignRefundedTotalUseCase $refundedTotalUseCase,
     ) {}
+
+    public function totalRefunded(int $campaignOid): float
+    {
+        return $this->refundedTotalUseCase->execute($campaignOid);
+    }
 
     public function createExpense(DTOCreateCampaignExpenseRequest $dto): DTOCampaignExpenseResponse
     {

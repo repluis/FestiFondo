@@ -18,7 +18,7 @@ class UpdateCampaignRequest extends FormRequest
         return [
             'name'               => 'required|string|max:200',
             'description'        => 'nullable|string|max:2000',
-            'target_amount'      => 'required|numeric|min:0.01',
+            'target_amount'      => 'nullable|numeric|min:0',
             'monthly_fee_amount' => 'required|numeric|min:0.01',
             'daily_penalty_rate' => 'required|numeric|min:0',
             'due_day'            => 'required|integer|min:1|max:28',
@@ -32,8 +32,7 @@ class UpdateCampaignRequest extends FormRequest
     {
         return [
             'name.required'            => 'The campaign name is required.',
-            'target_amount.required'   => 'The target amount is required.',
-            'target_amount.min'        => 'The target amount must be greater than zero.',
+            'target_amount.min'        => 'The target amount cannot be negative.',
             'start_date.required'      => 'The start date is required.',
             'end_date.after_or_equal'  => 'The end date must be on or after the start date.',
             'campaign_status.required' => 'The campaign status is required.',
