@@ -94,7 +94,7 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
             $query->leftJoin(
                 DB::raw("(SELECT member_oid,
                                   COALESCE(SUM(amount), 0) AS total_paid_in_campaign,
-                                  MAX(transaction_date) FILTER (WHERE amount > 0) AS last_payment_date
+                                  MAX(transaction_date)    AS last_payment_date
                            FROM transactions
                            WHERE transaction_type = 'income'
                              AND status = true
@@ -104,7 +104,20 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
             );
         }
 
+        $hasRefunds = Schema::hasTable('member_refunds');
+        if ($hasRefunds) {
+            $query->leftJoin(
+                DB::raw("(SELECT member_oid, COALESCE(SUM(amount), 0) AS refunded_in_campaign
+                           FROM member_refunds
+                           WHERE status = true
+                             AND campaign_oid = {$campaignOid}
+                           GROUP BY member_oid) rf"),
+                'rf.member_oid', '=', 'cm.member_oid'
+            );
+        }
+
         return $query->select([
+            $hasRefunds ? DB::raw('COALESCE(rf.refunded_in_campaign, 0) AS refunded_in_campaign') : DB::raw('0 AS refunded_in_campaign'),
             'cm.uuid AS cm_uuid',
             'cm.oid  AS cm_oid',
             'm.oid   AS member_oid',
@@ -167,21 +180,34 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
             $cols[] = 't.description';
         }
 
-        return $query->select($cols)
+        $rows = $query->select($cols)
             ->get()
-            ->map(fn($r) => (array) $r)
+            ->map(fn($r) => (array) $r + ['kind' => 'payment'])
             ->all();
-    }
 
-    public function totalRefunded(int $campaignOid): float
-    {
-        // Las devoluciones son transacciones 'income' con monto negativo
-        return round(abs((float) DB::table('transactions')
-            ->where('campaign_oid', $campaignOid)
-            ->where('transaction_type', 'income')
-            ->where('status', true)
-            ->where('amount', '<', 0)
-            ->sum('amount')), 2);
+        // Devoluciones del miembro en esta campaña (dinero que se le regresó)
+        if (Schema::hasTable('member_refunds')) {
+            $refunds = DB::table('member_refunds')
+                ->where('campaign_oid', $campaignOid)
+                ->where('member_oid', $memberOid)
+                ->where('status', true)
+                ->get(['uuid', 'refund_date', 'amount', 'notes', 'id'])
+                ->map(fn($r) => [
+                    'kind'             => 'refund',
+                    'uuid'             => $r->uuid,
+                    'transaction_date' => $r->refund_date,
+                    'amount'           => $r->amount,
+                    'notes'            => $r->notes,
+                    'transaction_type' => 'refund',
+                    'id'               => $r->id,
+                ])
+                ->all();
+
+            $rows = array_merge($rows, $refunds);
+            usort($rows, fn($a, $b) => [$b['transaction_date'], $b['kind']] <=> [$a['transaction_date'], $a['kind']]);
+        }
+
+        return $rows;
     }
 
     public function availableMembers(int $campaignOid): array

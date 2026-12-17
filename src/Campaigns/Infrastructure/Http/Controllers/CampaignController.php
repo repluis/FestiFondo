@@ -20,6 +20,10 @@ use Src\Campaigns\Domain\Exceptions\CampaignMemberNotFoundException;
 use Src\Campaigns\Domain\Exceptions\CampaignNameAlreadyExistsException;
 use Src\Campaigns\Domain\Exceptions\CampaignNotFoundException;
 use Src\Campaigns\Infrastructure\Http\Requests\CreateCampaignExpenseRequest;
+use Src\Campaigns\Infrastructure\Http\Requests\CreateMemberRefundRequest;
+use Src\Campaigns\Application\DTOs\DTOCreateMemberRefundRequest;
+use Src\Campaigns\Domain\Exceptions\MemberRefundExceedsPaidException;
+use Src\Campaigns\Domain\Exceptions\MemberRefundNotFoundException;
 use Src\Campaigns\Infrastructure\Http\Requests\CreateCampaignRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\EnrollMembersRequest;
 use Src\Campaigns\Infrastructure\Http\Requests\UpdateCampaignRequest;
@@ -342,6 +346,64 @@ class CampaignController extends BaseController
         } catch (\Throwable $e) {
             Log::error('[CampaignController::cancelExpense] Error', ['error' => $e->getMessage()]);
             return response()->json(['status' => false, 'message' => 'No se pudo anular el egreso. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function storeRefund(CreateMemberRefundRequest $request, string $uuid, int $memberOid): JsonResponse
+    {
+        Log::info('[CampaignController::storeRefund] Request received', ['uuid' => $uuid, 'member_oid' => $memberOid]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $dto      = DTOCreateMemberRefundRequest::fromArray($request->validated(), $campaign->oid, $memberOid, $this->authUserOid());
+            $refund   = $this->service->createRefund($dto);
+
+            $this->writeAuditLog('member_refunds', 'created', $refund->oid, $refund->uuid, null, $refund->toArray());
+            Log::info('[CampaignController::storeRefund] Success', ['refund_uuid' => $refund->uuid]);
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Devolución registrada.',
+                'data'    => $refund->toArray(),
+            ], 201);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (MemberRefundExceedsPaidException $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage()], 422);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::storeRefund] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo registrar la devolución. Intenta de nuevo.'], 500);
+        }
+    }
+
+    public function cancelRefund(string $uuid, string $refundUuid): JsonResponse
+    {
+        Log::info('[CampaignController::cancelRefund] Request received', [
+            'campaign_uuid' => $uuid,
+            'refund_uuid'   => $refundUuid,
+        ]);
+
+        try {
+            $campaign = $this->service->show($uuid);
+            $refund   = $this->service->cancelRefund($campaign->oid, $refundUuid, $this->authUserOid());
+
+            $this->writeAuditLog('member_refunds', 'cancelled', $refund->oid, $refund->uuid, $refund->toArray(), ['status' => false]);
+            Log::info('[CampaignController::cancelRefund] Success');
+
+            return response()->json(['status' => true, 'message' => 'Devolución anulada.']);
+
+        } catch (CampaignNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'Campaign not found.'], 404);
+
+        } catch (MemberRefundNotFoundException $e) {
+            return response()->json(['status' => false, 'message' => 'La devolución no existe o ya fue anulada.'], 404);
+
+        } catch (\Throwable $e) {
+            Log::error('[CampaignController::cancelRefund] Error', ['error' => $e->getMessage()]);
+            return response()->json(['status' => false, 'message' => 'No se pudo anular la devolución. Intenta de nuevo.'], 500);
         }
     }
 

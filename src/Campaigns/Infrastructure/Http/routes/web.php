@@ -18,6 +18,10 @@ Route::prefix('v1/financial/campaigns')->middleware(['web', 'auth'])->group(func
     Route::get('/{uuid}/available-members',                    [CampaignController::class, 'availableMembers'])->name('campaigns.members.available');
     Route::get('/{uuid}/members/{memberOid}/transactions',     [CampaignController::class, 'memberTransactions'])->name('campaigns.members.transactions');
 
+    // Member refunds (devoluciones)
+    Route::post('/{uuid}/members/{memberOid}/refunds',  [CampaignController::class, 'storeRefund'])->name('campaigns.refunds.store');
+    Route::delete('/{uuid}/refunds/{refundUuid}',       [CampaignController::class, 'cancelRefund'])->name('campaigns.refunds.cancel');
+
     // Campaign expenses (egresos)
     Route::post('/{uuid}/expenses',                 [CampaignController::class, 'storeExpense'])->name('campaigns.expenses.store');
     Route::delete('/{uuid}/expenses/{expenseUuid}', [CampaignController::class, 'cancelExpense'])->name('campaigns.expenses.cancel');

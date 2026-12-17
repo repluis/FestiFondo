@@ -19,6 +19,10 @@ use Src\Campaigns\Application\UseCases\GetAvailableMembersUseCase;
 use Src\Campaigns\Application\UseCases\GetLastProcessExecutionUseCase;
 use Src\Campaigns\Application\UseCases\GetMemberTransactionsUseCase;
 use Src\Campaigns\Application\UseCases\GetCampaignRefundedTotalUseCase;
+use Src\Campaigns\Application\UseCases\CreateMemberRefundUseCase;
+use Src\Campaigns\Application\UseCases\CancelMemberRefundUseCase;
+use Src\Campaigns\Application\DTOs\DTOCreateMemberRefundRequest;
+use Src\Campaigns\Application\DTOs\DTOMemberRefundResponse;
 use Src\Campaigns\Application\UseCases\ListCampaignMembersUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignsUseCase;
 use Src\Campaigns\Application\UseCases\RemoveCampaignMemberUseCase;
@@ -43,11 +47,23 @@ class CampaignService
         private readonly ListCampaignExpensesUseCase    $listExpensesUseCase,
         private readonly CancelCampaignExpenseUseCase   $cancelExpenseUseCase,
         private readonly GetCampaignRefundedTotalUseCase $refundedTotalUseCase,
+        private readonly CreateMemberRefundUseCase      $createRefundUseCase,
+        private readonly CancelMemberRefundUseCase      $cancelRefundUseCase,
     ) {}
 
     public function totalRefunded(int $campaignOid): float
     {
         return $this->refundedTotalUseCase->execute($campaignOid);
+    }
+
+    public function createRefund(DTOCreateMemberRefundRequest $dto): DTOMemberRefundResponse
+    {
+        return $this->createRefundUseCase->execute($dto);
+    }
+
+    public function cancelRefund(int $campaignOid, string $refundUuid, int $updatedByOid): DTOMemberRefundResponse
+    {
+        return $this->cancelRefundUseCase->execute($campaignOid, $refundUuid, $updatedByOid);
     }
 
     public function createExpense(DTOCreateCampaignExpenseRequest $dto): DTOCampaignExpenseResponse

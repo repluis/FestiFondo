@@ -22,5 +22,4 @@ interface CampaignMemberRepositoryInterface
     public function availableMembers(int $campaignOid): array;
 
     public function memberTransactions(int $campaignOid, int $memberOid): array;
-    public function totalRefunded(int $campaignOid): float;
 }

@@ -138,7 +138,7 @@
             <div class="lbl">Devuelto</div>
             <div class="val" style="color:{{ ($refunded ?? 0) > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">${{ number_format($refunded ?? 0, 2) }}</div>
             @if(($refunded ?? 0) > 0)
-                <small style="color:var(--color-text-muted);font-size:.72rem;">Ya descontado de lo recaudado</small>
+                <small style="color:var(--color-text-muted);font-size:.72rem;">Dinero regresado a miembros</small>
             @endif
         </div>
         <div class="stat-card">
@@ -230,6 +230,7 @@
                         <th>Penalties</th>
                         <th>Total Balance</th>
                         <th>Paid in Campaign</th>
+                        <th>Devuelto</th>
                         <th>Penalties Paid</th>
                         <th>Last Payment</th>
                         <th></th>
@@ -243,6 +244,8 @@
                     $pb = (float)($m['penalties_balance'] ?? 0);
                     $tb = (float)($m['total_balance'] ?? 0);
                     $tp = (float)($m['total_paid_in_campaign'] ?? 0);
+                    $rf = (float)($m['refunded_in_campaign'] ?? 0);
+                    $refundable = round($tp - $rf, 2);
                     $pp = (float)($m['penalties_paid'] ?? 0);
                 @endphp
                 <tr>
@@ -271,6 +274,11 @@
                         </span>
                     </td>
                     <td>
+                        <span style="color:{{ $rf > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">
+                            ${{ number_format($rf, 2) }}
+                        </span>
+                    </td>
+                    <td>
                         <span style="color:{{ $pp > 0 ? 'var(--color-error)' : 'var(--color-text-muted)' }};">
                             ${{ number_format($pp, 2) }}
                         </span>
@@ -290,12 +298,12 @@
                                 {{ $campaign['oid'] }}
                             )">Pay</button>
                             @endif
-                            @if($tp > 0)
+                            @if($refundable > 0)
                             <button class="btn btn-ghost" style="color:var(--color-warning);border-color:var(--color-warning);"
                                 onclick="openRefundModal(
                                 {{ $m['member_oid'] }},
                                 '{{ addslashes(($m['first_name'] ?? '').' '.($m['last_name'] ?? '')) }}',
-                                {{ $tp }}
+                                {{ $tp }}, {{ $rf }}
                             )">Devolver</button>
                             @endif
                             <button class="btn btn-danger" onclick="confirmRemove('{{ $m['cm_uuid'] }}','{{ addslashes(($m['first_name'] ?? '').' '.($m['last_name'] ?? '')) }}')">Remove</button>
@@ -304,7 +312,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" style="padding:2.5rem 1rem;text-align:center;color:var(--color-text-muted);">
+                    <td colspan="10" style="padding:2.5rem 1rem;text-align:center;color:var(--color-text-muted);">
                         No members enrolled yet. Click "+ Add Member" to start.
                     </td>
                 </tr>
@@ -319,7 +327,9 @@
         $expenses      = $expenses ?? [];
         $totalSpent    = array_sum(array_column($expenses, 'amount'));
         $collectedCash = (float) $campaign['collected_amount'];
-        $available     = $collectedCash - $totalSpent;
+        $totalRefunded = (float) ($refunded ?? 0);
+        // Caja: lo que entró, menos lo gastado, menos lo devuelto a miembros
+        $available     = round($collectedCash - $totalSpent - $totalRefunded, 2);
     @endphp
     <div class="card">
         <div class="card-header">
@@ -337,12 +347,16 @@
                 <div class="val" style="color:var(--color-error);">${{ number_format($totalSpent, 2) }}</div>
             </div>
             <div class="stat-card">
+                <div class="lbl">Devuelto</div>
+                <div class="val" style="color:{{ $totalRefunded > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' }};">${{ number_format($totalRefunded, 2) }}</div>
+            </div>
+            <div class="stat-card">
                 <div class="lbl">Disponible</div>
                 <div class="val" style="color:{{ $available < 0 ? 'var(--color-error)' : 'var(--color-accent)' }};">
                     {{ $available < 0 ? '-' : '' }}${{ number_format(abs($available), 2) }}
                 </div>
                 @if($available < 0)
-                    <small style="color:var(--color-error);font-size:.72rem;">Se gastó más de lo recaudado</small>
+                    <small style="color:var(--color-error);font-size:.72rem;">Salió más dinero del que entró</small>
                 @endif
             </div>
         </div>
@@ -466,9 +480,13 @@
     <div class="modal">
         <h3>Devolver — <span id="refund-name" style="color:var(--color-warning);"></span></h3>
         <div id="refund-err" class="alert alert-error" style="display:none;"></div>
-        <div style="background:var(--color-bg-overlay);border-radius:var(--radius-md);padding:.8rem;margin-bottom:.9rem;font-size:.84rem;">
-            <span style="color:var(--color-text-muted);">Pagado en la campaña (máximo a devolver):</span>
-            <strong id="refund-max" style="color:var(--color-success);"></strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;background:var(--color-bg-overlay);border-radius:var(--radius-md);padding:.8rem;margin-bottom:.9rem;font-size:.84rem;">
+            <div><span style="color:var(--color-text-muted);">Pagó:</span> <strong id="refund-paid" style="color:var(--color-success);"></strong></div>
+            <div><span style="color:var(--color-text-muted);">Ya devuelto:</span> <strong id="refund-done" style="color:var(--color-warning);"></strong></div>
+            <div style="grid-column:1/-1;border-top:1px solid var(--color-border);padding-top:.4rem;margin-top:.2rem;">
+                <span style="color:var(--color-text-muted);">Máximo a devolver:</span>
+                <strong id="refund-max" style="color:var(--color-text-primary);"></strong>
+            </div>
         </div>
         <div class="form-group">
             <label>Monto a devolver</label>
@@ -484,11 +502,11 @@
         </div>
         <div class="form-group">
             <label>Notas</label>
-            <input class="form-control" id="refund-notes" maxlength="500" placeholder="Opcional: motivo de la devolución…">
+            <input class="form-control" id="refund-notes" maxlength="1000" placeholder="Opcional: motivo de la devolución…">
         </div>
         <p style="color:var(--color-text-muted);font-size:.78rem;margin-bottom:.9rem;line-height:1.5;">
-            Lo devuelto se descuenta de lo recaudado y las cuotas/moras que cubría vuelven a quedar pendientes
-            (primero las cuotas más recientes).
+            Es dinero que sale de la caja y se le regresa al miembro: baja el <strong>Disponible</strong>.
+            Sus pagos, cuotas y moras no cambian.
         </p>
         <div style="display:flex;gap:.6rem;justify-content:flex-end;">
             <button class="btn btn-ghost" onclick="closeModal('modal-refund')">Cancelar</button>
@@ -1055,13 +1073,17 @@ async function submitPayment() {
 }
 
 // ── Devolver ─────────────────────────────────────────────────────────────────
-const REFUND_URL = '{{ route("transactions.refund") }}';
+// Devolución = dinero que sale de la caja hacia el miembro (no cambia sus pagos ni su deuda)
+const REFUND_BASE = '{{ url("v1/financial/campaigns/".$campaign["uuid"]) }}';
 let _refundMbr = null, _refundMax = 0;
 
-function openRefundModal(memberOid, name, maxAmount) {
-    _refundMbr = memberOid; _refundMax = maxAmount;
+function openRefundModal(memberOid, name, paid, alreadyRefunded) {
+    _refundMbr = memberOid;
+    _refundMax = Math.round((paid - alreadyRefunded) * 100) / 100;
     document.getElementById('refund-name').textContent  = name;
-    document.getElementById('refund-max').textContent   = '$' + maxAmount.toFixed(2);
+    document.getElementById('refund-paid').textContent  = '$' + paid.toFixed(2);
+    document.getElementById('refund-done').textContent  = '$' + alreadyRefunded.toFixed(2);
+    document.getElementById('refund-max').textContent   = '$' + _refundMax.toFixed(2);
     document.getElementById('refund-amount').value      = '';
     document.getElementById('refund-notes').value       = '';
     const d = new Date();
@@ -1087,10 +1109,10 @@ function updateRefundHint() {
         hint.textContent = `No puede superar $${_refundMax.toFixed(2)}.`;
     } else if (Math.abs(amt - _refundMax) < 0.005) {
         hint.style.color = 'var(--color-warning)';
-        hint.textContent = 'Devolución total.';
+        hint.textContent = 'Se le devuelve todo lo que queda.';
     } else {
         hint.style.color = 'var(--color-text-muted)';
-        hint.textContent = `Devolución parcial — quedarán $${(_refundMax - amt).toFixed(2)} pagados.`;
+        hint.textContent = `Devolución parcial — quedarán $${(_refundMax - amt).toFixed(2)} por devolver.`;
     }
 }
 
@@ -1106,12 +1128,11 @@ async function submitRefund() {
     const btn = document.getElementById('btn-refund');
     btn.disabled = true; btn.textContent = 'Devolviendo…';
     try {
-        const r = await fetch(REFUND_URL, {
+        const r = await fetch(`${REFUND_BASE}/members/${_refundMbr}/refunds`, {
             method: 'POST',
             headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
             body: JSON.stringify({
-                member_oid: _refundMbr, campaign_oid: {{ $campaign['oid'] }},
-                amount: amt, transaction_date: document.getElementById('refund-date').value,
+                amount: amt, refund_date: document.getElementById('refund-date').value,
                 notes: document.getElementById('refund-notes').value.trim() || null,
             }),
         });
@@ -1130,6 +1151,21 @@ async function submitRefund() {
     } finally {
         btn.disabled = false; btn.textContent = 'Devolver';
     }
+}
+
+async function cancelRefund(refundUuid, btn) {
+    if (!confirm('¿Anular esta devolución? Volverá a contarse como dinero disponible.')) return;
+    btn.disabled = true; btn.textContent = 'Anulando…';
+    try {
+        const r = await fetch(`${REFUND_BASE}/refunds/${refundUuid}`, {
+            method: 'DELETE',
+            headers: {'X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
+        });
+        const j = await r.json();
+        showToast(j.message || (r.ok ? 'Devolución anulada.' : 'No se pudo anular.'), r.ok && j.status ? 'success' : 'error');
+        if (r.ok && j.status) { setTimeout(() => location.reload(), 900); return; }
+    } catch { showToast('Error de conexión. No se modificó nada.', 'error'); }
+    btn.disabled = false; btn.textContent = 'Anular';
 }
 
 function showBanner(msg){
@@ -1172,9 +1208,9 @@ async function openHistory(memberOid, name) {
             return;
         }
 
-        const amounts   = rows.map(t => parseFloat(t.amount || 0));
-        const totalPaid = amounts.filter(a => a > 0).reduce((s, a) => s + a, 0);
-        const refunded  = -amounts.filter(a => a < 0).reduce((s, a) => s + a, 0);
+        const isRef     = t => t.kind === 'refund';
+        const totalPaid = rows.filter(t => !isRef(t)).reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+        const refunded  = rows.filter(isRef).reduce((s, t) => s + parseFloat(t.amount || 0), 0);
 
         document.getElementById('history-body').innerHTML = `
             <div style="margin-bottom:.75rem;display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.84rem;">
@@ -1182,7 +1218,7 @@ async function openHistory(memberOid, name) {
                 <span style="color:var(--color-text-muted);">Pagado: <strong style="color:var(--color-success);">$${totalPaid.toFixed(2)}</strong></span>
                 ${refunded > 0 ? `
                 <span style="color:var(--color-text-muted);">Devuelto: <strong style="color:var(--color-warning);">-$${refunded.toFixed(2)}</strong></span>
-                <span style="color:var(--color-text-muted);">Neto: <strong style="color:var(--color-text-primary);">$${(totalPaid - refunded).toFixed(2)}</strong></span>` : ''}
+                <span style="color:var(--color-text-muted);">Por devolver: <strong style="color:var(--color-text-primary);">$${(totalPaid - refunded).toFixed(2)}</strong></span>` : ''}
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
                 <thead>
@@ -1192,10 +1228,11 @@ async function openHistory(memberOid, name) {
                         <th style="text-align:right;padding:.4rem .75rem;font-size:.72rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.06em;">Amount</th>
                         <th style="text-align:left;padding:.4rem .75rem;font-size:.72rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.06em;">Type</th>
                         <th style="text-align:left;padding:.4rem .75rem;font-size:.72rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.06em;">Notes</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${rows.map((t, i) => { const amt = parseFloat(t.amount || 0), isRefund = amt < 0; return `
+                    ${rows.map((t, i) => { const amt = parseFloat(t.amount || 0), isRefund = isRef(t); return `
                     <tr style="border-bottom:1px solid var(--color-border);">
                         <td style="padding:.6rem .75rem;color:var(--color-text-muted);font-size:.78rem;">${i + 1}</td>
                         <td style="padding:.6rem .75rem;color:var(--color-text-secondary);">${t.transaction_date ?? '—'}</td>
@@ -1206,6 +1243,9 @@ async function openHistory(memberOid, name) {
                             </span>
                         </td>
                         <td style="padding:.6rem .75rem;color:var(--color-text-muted);font-size:.8rem;">${t.notes ?? '—'}</td>
+                        <td style="padding:.6rem .75rem;text-align:right;">${isRefund
+                            ? `<button class="btn btn-danger" style="padding:.2rem .6rem;font-size:.75rem;" onclick="cancelRefund('${t.uuid}', this)">Anular</button>`
+                            : ''}</td>
                     </tr>`; }).join('')}
                 </tbody>
             </table>`;

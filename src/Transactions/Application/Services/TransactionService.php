@@ -10,8 +10,6 @@ use Src\Transactions\Application\UseCases\CancelTransactionUseCase;
 use Src\Transactions\Application\UseCases\CreateTransactionUseCase;
 use Src\Transactions\Application\UseCases\ListTransactionsUseCase;
 use Src\Transactions\Application\UseCases\ShowTransactionUseCase;
-use Src\Transactions\Application\DTOs\DTORefundPaymentRequest;
-use Src\Transactions\Application\UseCases\RefundPaymentUseCase;
 
 class TransactionService
 {
@@ -21,13 +19,7 @@ class TransactionService
         private readonly ShowTransactionUseCase    $showUseCase,
         private readonly CancelTransactionUseCase  $cancelUseCase,
         private readonly ApplyPaymentUseCase       $applyPaymentUseCase,
-        private readonly RefundPaymentUseCase      $refundPaymentUseCase,
     ) {}
-
-    public function refundPayment(DTORefundPaymentRequest $dto): array
-    {
-        return $this->refundPaymentUseCase->execute($dto);
-    }
 
     public function create(DTOCreateTransactionRequest $dto): DTOTransactionResponse
     {
