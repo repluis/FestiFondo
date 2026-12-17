@@ -1172,12 +1172,17 @@ async function openHistory(memberOid, name) {
             return;
         }
 
-        const totalPaid = rows.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+        const amounts   = rows.map(t => parseFloat(t.amount || 0));
+        const totalPaid = amounts.filter(a => a > 0).reduce((s, a) => s + a, 0);
+        const refunded  = -amounts.filter(a => a < 0).reduce((s, a) => s + a, 0);
 
         document.getElementById('history-body').innerHTML = `
-            <div style="margin-bottom:.75rem;display:flex;gap:1.5rem;font-size:.84rem;">
-                <span style="color:var(--color-text-muted);">Payments: <strong style="color:var(--color-text-primary);">${rows.length}</strong></span>
-                <span style="color:var(--color-text-muted);">Total: <strong style="color:var(--color-success);">$${totalPaid.toFixed(2)}</strong></span>
+            <div style="margin-bottom:.75rem;display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.84rem;">
+                <span style="color:var(--color-text-muted);">Movimientos: <strong style="color:var(--color-text-primary);">${rows.length}</strong></span>
+                <span style="color:var(--color-text-muted);">Pagado: <strong style="color:var(--color-success);">$${totalPaid.toFixed(2)}</strong></span>
+                ${refunded > 0 ? `
+                <span style="color:var(--color-text-muted);">Devuelto: <strong style="color:var(--color-warning);">-$${refunded.toFixed(2)}</strong></span>
+                <span style="color:var(--color-text-muted);">Neto: <strong style="color:var(--color-text-primary);">$${(totalPaid - refunded).toFixed(2)}</strong></span>` : ''}
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
                 <thead>
@@ -1201,7 +1206,7 @@ async function openHistory(memberOid, name) {
                             </span>
                         </td>
                         <td style="padding:.6rem .75rem;color:var(--color-text-muted);font-size:.8rem;">${t.notes ?? '—'}</td>
-                    </tr>`).join('')}
+                    </tr>`; }).join('')}
                 </tbody>
             </table>`;
     } catch {
