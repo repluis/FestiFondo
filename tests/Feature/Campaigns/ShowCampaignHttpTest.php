@@ -38,7 +38,7 @@ class ShowCampaignHttpTest extends TestCase
         $this->service->shouldReceive('listCampaignMembers')->once()->andReturn([]);
         $this->service->shouldReceive('getLastProcessExecution')->once()->andReturn(null);
         $this->service->shouldReceive('listExpenses')->once()->andReturn([]);
-        $this->service->shouldReceive('totalRefunded')->once()->andReturn(12.5);
+        $this->service->shouldReceive('listRefunds')->once()->andReturn([['uuid' => 'r1', 'member_name' => 'Ana Pérez', 'amount' => 12.5, 'refund_date' => '2026-12-20', 'notes' => null]]);
         $this->service->shouldReceive('listBudgets')->once()->andReturn([]);
 
         $response = $this->get('/v1/financial/campaigns/' . self::UUID);

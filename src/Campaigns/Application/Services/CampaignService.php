@@ -18,7 +18,6 @@ use Src\Campaigns\Application\UseCases\EnrollMembersUseCase;
 use Src\Campaigns\Application\UseCases\GetAvailableMembersUseCase;
 use Src\Campaigns\Application\UseCases\GetLastProcessExecutionUseCase;
 use Src\Campaigns\Application\UseCases\GetMemberTransactionsUseCase;
-use Src\Campaigns\Application\UseCases\GetCampaignRefundedTotalUseCase;
 use Src\Campaigns\Application\UseCases\CreateMemberRefundUseCase;
 use Src\Campaigns\Application\UseCases\CancelMemberRefundUseCase;
 use Src\Campaigns\Application\DTOs\DTOCreateMemberRefundRequest;
@@ -31,6 +30,7 @@ use Src\Campaigns\Application\UseCases\CancelCampaignBudgetUseCase;
 use Src\Campaigns\Application\UseCases\CreateCampaignBudgetUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignBudgetsUseCase;
 use Src\Campaigns\Application\UseCases\UpdateCampaignBudgetUseCase;
+use Src\Campaigns\Application\UseCases\ListCampaignRefundsUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignMembersUseCase;
 use Src\Campaigns\Application\UseCases\ListCampaignsUseCase;
 use Src\Campaigns\Application\UseCases\RemoveCampaignMemberUseCase;
@@ -54,7 +54,6 @@ class CampaignService
         private readonly CreateCampaignExpenseUseCase   $createExpenseUseCase,
         private readonly ListCampaignExpensesUseCase    $listExpensesUseCase,
         private readonly CancelCampaignExpenseUseCase   $cancelExpenseUseCase,
-        private readonly GetCampaignRefundedTotalUseCase $refundedTotalUseCase,
         private readonly CreateMemberRefundUseCase      $createRefundUseCase,
         private readonly CancelMemberRefundUseCase      $cancelRefundUseCase,
         private readonly CreateCampaignBudgetUseCase    $createBudgetUseCase,
@@ -62,7 +61,14 @@ class CampaignService
         private readonly UpdateCampaignBudgetUseCase    $updateBudgetUseCase,
         private readonly BuyCampaignBudgetUseCase       $buyBudgetUseCase,
         private readonly CancelCampaignBudgetUseCase    $cancelBudgetUseCase,
+        private readonly ListCampaignRefundsUseCase     $listRefundsUseCase,
     ) {}
+
+    /** Devoluciones de la campaña con el nombre del miembro. */
+    public function listRefunds(int $campaignOid): array
+    {
+        return $this->listRefundsUseCase->execute($campaignOid);
+    }
 
     // ── Apartados ────────────────────────────────────────────────────────────
 
@@ -90,11 +96,6 @@ class CampaignService
     public function cancelBudget(int $campaignOid, string $budgetUuid, int $userOid): DTOCampaignBudgetResponse
     {
         return $this->cancelBudgetUseCase->execute($campaignOid, $budgetUuid, $userOid);
-    }
-
-    public function totalRefunded(int $campaignOid): float
-    {
-        return $this->refundedTotalUseCase->execute($campaignOid);
     }
 
     public function createRefund(DTOCreateMemberRefundRequest $dto): DTOMemberRefundResponse

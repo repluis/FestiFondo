@@ -108,7 +108,8 @@ class CampaignController extends BaseController
             $members       = $this->service->listCampaignMembers($campaign->oid);
             $lastExecution = $this->service->getLastProcessExecution($campaign->uuid);
             $expenses      = array_map(fn ($e) => $e->toArray(), $this->service->listExpenses($campaign->oid));
-            $refunded      = $this->service->totalRefunded($campaign->oid);
+            $refunds       = $this->service->listRefunds($campaign->oid);
+            $refunded      = round(array_sum(array_column($refunds, 'amount')), 2);
             $budgets       = array_map(fn ($b) => $b->toArray(), $this->service->listBudgets($campaign->oid));
 
             Log::info('[CampaignController::show] Success', ['uuid' => $uuid, 'members' => count($members)]);
@@ -119,6 +120,7 @@ class CampaignController extends BaseController
                 'lastExecution' => $lastExecution,
                 'expenses'      => $expenses,
                 'refunded'      => $refunded,
+                'refunds'       => $refunds,
                 'budgets'       => $budgets,
             ]);
 

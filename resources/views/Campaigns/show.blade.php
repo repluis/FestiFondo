@@ -106,6 +106,14 @@
             {{ $shareLabel }}
         </button>
         @endforeach
+        <button class="btn" onclick="copyCashSummary(this)"
+            style="background:#25D366;color:#fff;gap:.4rem;"
+            title="Copiar para WhatsApp: recaudado, gastos, devoluciones, apartados y lo que queda">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            Resumen de caja
+        </button>
     </div>
 
     @php
@@ -870,6 +878,62 @@ function copyWhatsApp(withPenalty, btn) {
         showToast('No se pudo copiar al portapapeles.', 'error');
     });
 }
+// ── Resumen de caja para WhatsApp ──────────────────────────────────────────────
+@php
+$cashForJs = [
+    'collected' => (float) $campaign['collected_amount'],
+    'expenses'  => array_map(fn ($e) => ['label' => $e['description'], 'amount' => (float) $e['amount'], 'date' => $e['expense_date']], $expenses ?? []),
+    'refunds'   => array_map(fn ($r) => ['label' => $r['member_name'], 'amount' => (float) $r['amount'], 'date' => $r['refund_date']], $refunds ?? []),
+    'budgets'   => array_map(fn ($b) => ['label' => $b['description'], 'amount' => (float) $b['amount'], 'date' => $b['planned_date']], $budgets ?? []),
+];
+@endphp
+const CASH_DATA = @json($cashForJs);
+
+function copyCashSummary(btn) {
+    const fmt   = n => '$' + n.toFixed(2);
+    const fdate = s => s ? ' (' + s.slice(0, 10).split('-').reverse().join('/') + ')' : '';
+    const sum   = list => list.reduce((s, x) => s + x.amount, 0);
+    const lines = list => list.map(x => `   • ${x.label} — ${fmt(x.amount)}${fdate(x.date)}\n`).join('');
+
+    const spent    = sum(CASH_DATA.expenses);
+    const refunded = sum(CASH_DATA.refunds);
+    const reserved = sum(CASH_DATA.budgets);
+    const inCash   = CASH_DATA.collected - spent - refunded;
+    const free     = inCash - reserved;
+
+    let text = '💼 *Resumen de caja*\n';
+    text += '📣 ' + CAMP_NAME + '\n\n';
+    text += `💰 *Total recaudado:* ${fmt(CASH_DATA.collected)}\n\n`;
+
+    text += `🧾 *Total gastado:* ${fmt(spent)}\n`;
+    text += CASH_DATA.expenses.length ? lines(CASH_DATA.expenses) : '   (sin gastos)\n';
+
+    text += `\n↩️ *Total devuelto:* ${fmt(refunded)}\n`;
+    text += CASH_DATA.refunds.length ? lines(CASH_DATA.refunds) : '   (sin devoluciones)\n';
+
+    text += `\n💵 *En caja:* ${fmt(inCash)}\n`;
+
+    text += `\n📌 *Total apartado:* ${fmt(reserved)}\n`;
+    text += CASH_DATA.budgets.length ? lines(CASH_DATA.budgets) : '   (nada apartado)\n';
+
+    text += free < 0
+        ? `\n⚠️ *Faltan:* ${fmt(-free)} para cubrir todo lo apartado`
+        : `\n✅ *Queda libre:* ${fmt(free)}`;
+
+    navigator.clipboard.writeText(text).then(() => {
+        btn.dataset.orig ??= btn.innerHTML;
+        clearTimeout(btn._copyTimer);
+        btn.innerHTML = '✓ ¡Copiado!';
+        btn.style.background = 'var(--color-success)';
+        btn._copyTimer = setTimeout(() => {
+            btn.innerHTML = btn.dataset.orig;
+            btn.style.background = '#25D366';
+        }, 2500);
+    }).catch(() => {
+        showToast('No se pudo copiar al portapapeles.', 'error');
+    });
+}
+
 const ENROLL_URL = '{{ route("campaigns.members.enroll",  $campaign["uuid"]) }}';
 const AVAIL_URL  = '{{ route("campaigns.members.available",$campaign["uuid"]) }}';
 const REMOVE_BASE= '{{ url("v1/financial/campaigns/".$campaign["uuid"]."/members") }}';

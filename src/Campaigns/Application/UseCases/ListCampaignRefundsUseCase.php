@@ -4,15 +4,15 @@ namespace Src\Campaigns\Application\UseCases;
 
 use Src\Campaigns\Domain\Repositories\MemberRefundRepositoryInterface;
 
-class GetCampaignRefundedTotalUseCase
+class ListCampaignRefundsUseCase
 {
     public function __construct(
         private readonly MemberRefundRepositoryInterface $repository,
     ) {}
 
-    /** Total devuelto a miembros en la campaña (incluye miembros ya retirados). */
-    public function execute(int $campaignOid): float
+    /** Devoluciones activas de la campaña con el nombre del miembro. */
+    public function execute(int $campaignOid): array
     {
-        return $this->repository->totalRefundedInCampaign($campaignOid);
+        return $this->repository->listByCampaignWithMember($campaignOid);
     }
 }

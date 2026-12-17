@@ -51,10 +51,22 @@ class EloquentMemberRefundRepository implements MemberRefundRepositoryInterface
             ->sum('amount'), 2);
     }
 
-    public function totalRefundedInCampaign(int $campaignOid): float
+    public function listByCampaignWithMember(int $campaignOid): array
     {
-        return round((float) MemberRefundModel::where('campaign_oid', $campaignOid)
-            ->where('status', true)
-            ->sum('amount'), 2);
+        return DB::table('member_refunds AS r')
+            ->join('members AS m', 'm.oid', '=', 'r.member_oid')
+            ->where('r.campaign_oid', $campaignOid)
+            ->where('r.status', true)
+            ->orderByDesc('r.refund_date')
+            ->orderByDesc('r.id')
+            ->get(['r.uuid', 'm.first_name', 'm.last_name', 'r.amount', 'r.refund_date', 'r.notes'])
+            ->map(fn ($r) => [
+                'uuid'        => $r->uuid,
+                'member_name' => trim("{$r->first_name} {$r->last_name}"),
+                'amount'      => (float) $r->amount,
+                'refund_date' => (string) $r->refund_date,
+                'notes'       => $r->notes,
+            ])
+            ->all();
     }
 }

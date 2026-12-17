@@ -19,6 +19,9 @@ interface MemberRefundRepositoryInterface
     /** Total ya devuelto al miembro en la campaña (devoluciones activas). */
     public function totalRefundedToMember(int $campaignOid, int $memberOid): float;
 
-    /** Total devuelto en la campaña, incluye miembros ya retirados. */
-    public function totalRefundedInCampaign(int $campaignOid): float;
+    /**
+     * Devoluciones activas de la campaña con el nombre del miembro, de la más reciente a la más antigua.
+     * @return array<int, array{uuid:string, member_name:string, amount:float, refund_date:string, notes:?string}>
+     */
+    public function listByCampaignWithMember(int $campaignOid): array;
 }
