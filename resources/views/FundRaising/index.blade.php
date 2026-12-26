@@ -1,36 +1,14 @@
-<!DOCTYPE html>
-<html lang="en" style="background:var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Fund Raising — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>Fund Raising — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;}
-        :root{
-            --color-bg-base:#0A0F1E;--color-bg-surface:#0F172A;--color-bg-elevated:#1E293B;
-            --color-bg-overlay:#263347;--color-primary:#2563EB;--color-primary-hover:#1D4ED8;
-            --color-primary-light:#3B82F6;--color-primary-subtle:#1E3A5F;
-            --color-secondary:#0EA5E9;--color-accent:#06B6D4;
-            --color-text-primary:#F8FAFC;--color-text-secondary:#94A3B8;
-            --color-text-muted:#64748B;--color-text-disabled:#475569;
-            --color-border:#1E293B;--color-border-subtle:#334155;
-            --color-success:#10B981;--color-success-bg:#064E3B;
-            --color-warning:#F59E0B;--color-warning-bg:#451A03;
-            --color-error:#EF4444;--color-error-bg:#450A0A;
-            --color-info:#3B82F6;--color-info-bg:#1E3A5F;
-            --shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 4px 12px rgba(0,0,0,.5);
-            --shadow-lg:0 8px 24px rgba(0,0,0,.6);
-            --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;
-        }
         .field-error{font-size:.8rem;color:var(--color-error);margin-top:.25rem;display:none;}
         .field-error.show{display:block;}
         .progress-bar-bg{background:var(--color-bg-overlay);border-radius:var(--radius-full);height:6px;overflow:hidden;}
         .progress-bar-fill{height:100%;border-radius:var(--radius-full);
             background:linear-gradient(90deg,var(--color-primary),var(--color-accent));}
         /* Modal */
-        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
+        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);
             z-index:1000;align-items:center;justify-content:center;}
         .modal-overlay.open{display:flex;}
         .modal-box{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);
@@ -61,7 +39,7 @@
         .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;
             font-size:.8rem;font-weight:600;border-radius:var(--radius-md);cursor:pointer;
             border:none;transition:opacity .15s,background .15s;text-decoration:none;line-height:1.4;}
-        .btn-primary{background:var(--color-primary);color:#fff;}
+        .btn-primary{background:var(--color-primary);color:var(--color-text-on-color);}
         .btn-primary:hover{background:var(--color-primary-hover);}
         .btn-ghost{background:transparent;color:var(--color-text-secondary);
             border:1px solid var(--color-border-subtle);}
@@ -84,14 +62,7 @@
             border-radius:var(--radius-md);font-size:.875rem;font-weight:500;
             box-shadow:var(--shadow-lg);display:none;}
     </style>
-</head>
-<body style="background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;display:flex;flex-direction:column;">
-
-<x-layout.app-header />
-
-<div style="display:flex;flex:1;">
-    <x-layout.app-sidebar />
-    <x-layout.main>
+    </x-slot:head>
 
         <x-ui.breadcrumb :items="[
             ['label'=>'Home',      'url'=>'/'],
@@ -263,12 +234,7 @@
             </div>
         </div>
 
-
-    </x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 {{-- ── MODAL: Process Result ─────────────────────────────────────────────── --}}
 <div id="modal-process-result" class="modal-overlay"
      onclick="if(event.target===this)closeModal('modal-process-result')">
@@ -545,6 +511,5 @@ async function runProcess() {
     }
 }
 </script>
-
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

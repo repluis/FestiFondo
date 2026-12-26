@@ -1,0 +1,23 @@
+/*
+ * FestiFondo — Estructura de la aplicación
+ *
+ * Clases del "esqueleto" que usan los componentes de layout:
+ *   <x-layout.document>  → <body>
+ *   <x-layout.app>       → <body class="ff-app"> + header + .ff-shell (sidebar + main) + footer
+ *
+ * Prefijo ff- para no chocar con Tailwind ni con las clases propias de cada vista.
+ */
+
+@layer components {
+    /* Página completa: header arriba, contenido que crece, footer abajo. */
+    .ff-app {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Fila principal: sidebar + contenido. */
+    .ff-shell {
+        display: flex;
+        flex: 1;
+    }
+}

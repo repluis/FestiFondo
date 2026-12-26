@@ -1,19 +1,7 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name', 'FestiFondo') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-layout.app>
+    <x-slot:title>{{ config('app.name', 'FestiFondo') }}</x-slot:title>
+    <x-slot:head>
     <style>
-        body {
-            background: var(--color-bg-base);
-            color: var(--color-text-primary);
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
         .feature {
             background: var(--color-bg-surface);
             border: 1px solid var(--color-border);
@@ -23,16 +11,7 @@
         .feature h3 { font-size: .95rem; font-weight: 600; color: var(--color-text-primary); margin: .75rem 0 .4rem; }
         .feature p  { font-size: .825rem; color: var(--color-text-secondary); margin: 0; line-height: 1.55; }
     </style>
-</head>
-<body>
-
-    {{-- Portada pública: sin datos. Los datos reales se ven al iniciar sesión (Inicio y Dashboard). --}}
-    <x-layout.app-header />
-
-    <div style="display: flex; flex: 1;">
-        <x-layout.app-sidebar />
-
-        <x-layout.main>
+    </x-slot:head>
 
             <div style="
                 background: linear-gradient(135deg, var(--color-primary-subtle) 0%, var(--color-bg-elevated) 100%);
@@ -51,7 +30,7 @@
                 </p>
                 <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
                     <a href="{{ route('auth.login') }}"
-                       style="padding: 0.65rem 1.5rem; border-radius: var(--radius-md); background: var(--color-primary); color: #fff; font-weight: 600; text-decoration: none; font-size: 0.9rem;">
+                       style="padding: 0.65rem 1.5rem; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-on-color); font-weight: 600; text-decoration: none; font-size: 0.9rem;">
                         Iniciar sesión
                     </a>
                     <a href="{{ route('games.secret-santa') }}"
@@ -79,10 +58,4 @@
                 @endforeach
             </div>
 
-        </x-layout.main>
-    </div>
-
-    <x-layout.footer />
-
-</body>
-</html>
+</x-layout.app>

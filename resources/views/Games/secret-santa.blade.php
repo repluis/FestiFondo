@@ -1,46 +1,7 @@
-<!DOCTYPE html>
-<html lang="es" style="background: var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Amigo Secreto — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>Amigo Secreto — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
-
-        :root {
-            --color-bg-base:        #0A0F1E;
-            --color-bg-surface:     #0F172A;
-            --color-bg-elevated:    #1E293B;
-            --color-bg-overlay:     #263347;
-            --color-primary:        #2563EB;
-            --color-primary-hover:  #1D4ED8;
-            --color-primary-light:  #3B82F6;
-            --color-primary-subtle: #1E3A5F;
-            --color-secondary:      #0EA5E9;
-            --color-accent:         #06B6D4;
-            --color-text-primary:   #F8FAFC;
-            --color-text-secondary: #94A3B8;
-            --color-text-muted:     #64748B;
-            --color-text-disabled:  #475569;
-            --color-border:         #1E293B;
-            --color-border-subtle:  #334155;
-            --color-success:    #10B981;
-            --color-success-bg: #064E3B;
-            --color-warning:    #F59E0B;
-            --color-warning-bg: #451A03;
-            --color-error:      #EF4444;
-            --color-error-bg:   #450A0A;
-            --color-info:       #3B82F6;
-            --color-info-bg:    #1E3A5F;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
-            --shadow-md: 0 4px 12px rgba(0,0,0,.5);
-            --shadow-lg: 0 8px 24px rgba(0,0,0,.6);
-            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
-            --radius-xl: 16px; --radius-full: 9999px;
-        }
-
         .filter-bar {
             display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;
             padding: 1rem 1.25rem;
@@ -66,7 +27,7 @@
         .filter-select:focus { outline: none; border-color: var(--color-primary-light); }
 
         .btn-primary {
-            padding: 0.45rem 1.1rem; background: var(--color-primary); color: #fff;
+            padding: 0.45rem 1.1rem; background: var(--color-primary); color: var(--color-text-on-color);
             border: none; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 500;
             cursor: pointer; transition: background 0.15s;
         }
@@ -158,13 +119,13 @@
             border-radius: var(--radius-md); padding: .875rem 1rem; margin-bottom: 1.25rem;
             font-size: .875rem; display: none;
         }
-        .alert.error { background: var(--color-error-bg); border: 1px solid var(--color-error); color: #FCA5A5; }
+        .alert.error { background: var(--color-error-bg); border: 1px solid var(--color-error); color: var(--color-error-light); }
         .alert.show { display: block; }
 
         /* ── Overlay de sorteo ─────────────────────────────── */
         .draw-overlay {
             position: fixed; inset: 0; z-index: 1000;
-            background: rgba(10, 15, 30, .92);
+            background: var(--color-overlay-strong);
             backdrop-filter: blur(4px);
             display: none; align-items: center; justify-content: center;
             opacity: 0; transition: opacity .3s;
@@ -205,16 +166,7 @@
             .result-actions { justify-content: flex-start; }
         }
     </style>
-</head>
-<body style="background: var(--color-bg-base); color: var(--color-text-primary); min-height: 100vh; display: flex; flex-direction: column;">
-
-<x-layout.app-header />
-
-<div style="display: flex; flex: 1;">
-
-    <x-layout.app-sidebar />
-
-    <x-layout.main>
+    </x-slot:head>
 
         <x-ui.breadcrumb :items="[
             ['label' => 'Home', 'url' => '/'],
@@ -338,9 +290,7 @@
 
         @endguest
 
-    </x-layout.main>
-</div>
-
+    <x-slot:after>
 @auth
 {{-- ── Animación del sorteo (5 s) ─────────────────────────────────────── --}}
 <div id="draw-overlay" class="draw-overlay">
@@ -356,7 +306,6 @@
 
 @endauth
 
-<x-layout.footer />
 
 @auth
 <script>
@@ -551,7 +500,7 @@
         const overlay = $('draw-overlay');
         const svg     = $('draw-svg');
         const NS      = 'http://www.w3.org/2000/svg';
-        const colors  = ['#3B82F6', '#06B6D4', '#10B981', '#F59E0B', '#0EA5E9'];
+        const colors  = ['var(--color-primary-light)', 'var(--color-accent)', 'var(--color-success)', 'var(--color-warning)', 'var(--color-secondary)'];
         const R       = 200;
         const rand    = n => Math.floor(Math.random() * n);
 
@@ -594,7 +543,7 @@
             const path = document.createElementNS(NS, 'path');
             path.setAttribute('d', `M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`);
             path.setAttribute('class', 'draw-line');
-            path.setAttribute('stroke', colors[rand(colors.length)]);
+            path.style.stroke = colors[rand(colors.length)];
             linesG.appendChild(path);
             const len = path.getTotalLength();
             path.style.strokeDasharray = len;
@@ -774,6 +723,5 @@
     }
 </script>
 @endauth
-
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

@@ -1,10 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard — FestiFondo</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-layout.app>
+    <x-slot:title>Dashboard — FestiFondo</x-slot:title>
+    <x-slot:head>
     <x-dash.styles />
     <style>
         /* Barras mensuales apiladas */
@@ -30,15 +26,7 @@
         .donut-list i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: .4rem; }
         .donut-list b { color: var(--color-text-primary); font-weight: 600; }
     </style>
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display: flex; flex: 1;">
-    <x-layout.app-sidebar />
-
-    <x-layout.main>
+    </x-slot:head>
 
         <x-ui.breadcrumb :items="[['label' => 'Inicio', 'url' => '/'], ['label' => 'Dashboard']]" />
 
@@ -232,10 +220,4 @@
             </div>
         </x-ui.card>
 
-    </x-layout.main>
-</div>
-
-<x-layout.footer />
-
-</body>
-</html>
+</x-layout.app>

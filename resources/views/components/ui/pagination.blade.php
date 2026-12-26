@@ -22,7 +22,7 @@
 
         @foreach ($paginator->getUrlRange(1, $paginator->lastPage()) as $page => $url)
             @if ($page == $paginator->currentPage())
-                <span style="padding: 0.4rem 0.75rem; background: var(--color-primary); color: #fff; border-radius: var(--radius-sm); font-weight: 600;">
+                <span style="padding: 0.4rem 0.75rem; background: var(--color-primary); color: var(--color-text-on-color); border-radius: var(--radius-sm); font-weight: 600;">
                     {{ $page }}
                 </span>
             @else

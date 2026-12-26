@@ -1,32 +1,9 @@
-<!DOCTYPE html>
-<html lang="en" style="background:var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $campaign['name'] }} — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>{{ $campaign['name'] }} — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;}
-        :root{
-            --color-bg-base:#0A0F1E;--color-bg-surface:#0F172A;--color-bg-elevated:#1E293B;
-            --color-bg-overlay:#263347;--color-primary:#2563EB;--color-primary-hover:#1D4ED8;
-            --color-primary-light:#3B82F6;--color-primary-subtle:#1E3A5F;
-            --color-secondary:#0EA5E9;--color-accent:#06B6D4;
-            --color-text-primary:#F8FAFC;--color-text-secondary:#94A3B8;
-            --color-text-muted:#64748B;--color-text-disabled:#475569;
-            --color-border:#1E293B;--color-border-subtle:#334155;
-            --color-success:#10B981;--color-success-bg:#064E3B;
-            --color-warning:#F59E0B;--color-warning-bg:#451A03;
-            --color-error:#EF4444;--color-error-bg:#450A0A;
-            --color-info:#3B82F6;--color-info-bg:#1E3A5F;
-            --shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 4px 12px rgba(0,0,0,.5);
-            --shadow-lg:0 8px 24px rgba(0,0,0,.6);
-            --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;
-        }
-        body{background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;display:flex;flex-direction:column;}
         .badge{display:inline-flex;align-items:center;padding:.2rem .7rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:600;text-transform:capitalize;}
-        .badge-draft{background:#1e293b;color:#94a3b8;} .badge-active{background:var(--color-success-bg);color:var(--color-success);}
+        .badge-draft{background:var(--color-bg-elevated);color:var(--color-text-secondary);} .badge-active{background:var(--color-success-bg);color:var(--color-success);}
         .badge-completed{background:var(--color-info-bg);color:var(--color-info);} .badge-cancelled{background:var(--color-error-bg);color:var(--color-error);}
         .cards-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.5rem;}
         @media(max-width:1100px){.cards-row{grid-template-columns:repeat(3,1fr);}}
@@ -42,13 +19,13 @@
         .data-table{width:100%;border-collapse:collapse;}
         .data-table th{text-align:left;padding:.55rem 1rem;font-size:.72rem;font-weight:600;letter-spacing:.07em;color:var(--color-text-muted);text-transform:uppercase;border-bottom:1px solid var(--color-border);}
         .data-table td{padding:.75rem 1rem;font-size:.875rem;border-bottom:1px solid var(--color-border);color:var(--color-text-secondary);vertical-align:middle;}
-        .data-table tr:last-child td{border-bottom:none;} .data-table tr:hover td{background:rgba(255,255,255,.02);}
+        .data-table tr:last-child td{border-bottom:none;} .data-table tr:hover td{background:var(--color-row-hover);}
         .btn{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .85rem;border-radius:var(--radius-md);font-size:.84rem;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none;}
-        .btn-primary{background:var(--color-primary);color:#fff;} .btn-primary:hover{background:var(--color-primary-hover);}
+        .btn-primary{background:var(--color-primary);color:var(--color-text-on-color);} .btn-primary:hover{background:var(--color-primary-hover);}
         .btn-ghost{background:transparent;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);} .btn-ghost:hover{background:var(--color-bg-elevated);}
         .btn-danger{background:transparent;color:var(--color-error);border:1px solid var(--color-error);} .btn-danger:hover{background:var(--color-error-bg);}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
-        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center;padding:1rem;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:center;justify-content:center;padding:1rem;}
         .modal-overlay.open{display:flex;}
         .modal{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl);padding:1.75rem;width:100%;max-width:500px;box-shadow:var(--shadow-md);}
         .modal h3{font-size:1.05rem;font-weight:600;margin-bottom:1.2rem;}
@@ -68,14 +45,7 @@
         .chk-item label{cursor:pointer;font-size:.86rem;color:var(--color-text-secondary);}
         #toast{position:fixed;top:1.25rem;right:1.25rem;z-index:9999;padding:.75rem 1.25rem;border-radius:var(--radius-md);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-lg);display:none;}
     </style>
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display:flex;flex:1;">
-<x-layout.app-sidebar />
-<x-layout.main>
+    </x-slot:head>
 
     <x-ui.breadcrumb :items="[
         ['label'=>'Home',      'url'=>'/'],
@@ -98,7 +68,7 @@
         @foreach([[true, 'Con mora', 'deuda y pagos separando la mora'], [false, 'Sin mora', 'solo cuotas, sin contar la mora']] as [$withPenalty, $shareLabel, $shareHint])
         <button class="btn"
             onclick="copyWhatsApp({{ $withPenalty ? 'true' : 'false' }}, this)"
-            style="background:#25D366;color:#fff;gap:.4rem;"
+            style="background:var(--color-whatsapp);color:var(--color-text-on-color);gap:.4rem;"
             title="Copiar resumen para WhatsApp: {{ $shareHint }}">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
@@ -107,7 +77,7 @@
         </button>
         @endforeach
         <button class="btn" onclick="copyCashSummary(this)"
-            style="background:#25D366;color:#fff;gap:.4rem;"
+            style="background:var(--color-whatsapp);color:var(--color-text-on-color);gap:.4rem;"
             title="Copiar para WhatsApp: recaudado, gastos, devoluciones, apartados y lo que queda">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
@@ -491,11 +461,7 @@
         </div>
     </div>
 
-</x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 {{-- ── Modals ──────────────────────────────────────────────────────────────── --}}
 
 {{-- Add Member --}}
@@ -872,7 +838,7 @@ function copyWhatsApp(withPenalty, btn) {
         btn.style.background = 'var(--color-success)';
         btn._copyTimer = setTimeout(() => {
             btn.innerHTML = btn.dataset.orig;
-            btn.style.background = '#25D366';
+            btn.style.background = 'var(--color-whatsapp)';
         }, 2500);
     }).catch(() => {
         showToast('No se pudo copiar al portapapeles.', 'error');
@@ -927,7 +893,7 @@ function copyCashSummary(btn) {
         btn.style.background = 'var(--color-success)';
         btn._copyTimer = setTimeout(() => {
             btn.innerHTML = btn.dataset.orig;
-            btn.style.background = '#25D366';
+            btn.style.background = 'var(--color-whatsapp)';
         }, 2500);
     }).catch(() => {
         showToast('No se pudo copiar al portapapeles.', 'error');
@@ -1645,5 +1611,5 @@ async function openHistory(memberOid, name) {
     }
 }
 </script>
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

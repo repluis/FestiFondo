@@ -1,20 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Inicio — FestiFondo</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-layout.app>
+    <x-slot:title>Inicio — FestiFondo</x-slot:title>
+    <x-slot:head>
     <x-dash.styles />
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display: flex; flex: 1;">
-    <x-layout.app-sidebar />
-
-    <x-layout.main>
+    </x-slot:head>
 
         <div class="dash-head">
             <div>
@@ -159,11 +147,7 @@
             @endif
         </x-ui.card>
 
-    </x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 <script>
     async function copyToClipboard(text) {
         try {
@@ -207,6 +191,5 @@
         });
     });
 </script>
-
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

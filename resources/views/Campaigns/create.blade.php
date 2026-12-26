@@ -1,26 +1,7 @@
-<!DOCTYPE html>
-<html lang="en" style="background:var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>New Campaign — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>New Campaign — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;}
-        :root{
-            --color-bg-base:#0A0F1E;--color-bg-surface:#0F172A;--color-bg-elevated:#1E293B;
-            --color-bg-overlay:#263347;--color-primary:#2563EB;--color-primary-hover:#1D4ED8;
-            --color-primary-light:#3B82F6;--color-primary-subtle:#1E3A5F;--color-accent:#06B6D4;
-            --color-text-primary:#F8FAFC;--color-text-secondary:#94A3B8;--color-text-muted:#64748B;
-            --color-border:#1E293B;--color-border-subtle:#334155;
-            --color-success:#10B981;--color-success-bg:#064E3B;
-            --color-error:#EF4444;--color-error-bg:#450A0A;
-            --color-info:#3B82F6;--color-info-bg:#1E3A5F;
-            --shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 4px 12px rgba(0,0,0,.5);
-            --radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;
-        }
-        body{background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;display:flex;flex-direction:column;}
         .card{background:var(--color-bg-elevated);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:1.75rem;max-width:680px;}
         .form-group{margin-bottom:1rem;}
         .form-group label{display:block;font-size:.84rem;font-weight:500;color:var(--color-text-secondary);margin-bottom:.35rem;}
@@ -33,7 +14,7 @@
         .alert-error{background:var(--color-error-bg);color:var(--color-error);}
         .alert-success{background:var(--color-success-bg);color:var(--color-success);}
         .btn{display:inline-flex;align-items:center;gap:.3rem;padding:.45rem .9rem;border-radius:var(--radius-md);font-size:.875rem;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none;}
-        .btn-primary{background:var(--color-primary);color:#fff;} .btn-primary:hover{background:var(--color-primary-hover);}
+        .btn-primary{background:var(--color-primary);color:var(--color-text-on-color);} .btn-primary:hover{background:var(--color-primary-hover);}
         .btn-ghost{background:transparent;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);} .btn-ghost:hover{background:var(--color-bg-elevated);}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
         .chk-list{max-height:220px;overflow-y:auto;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:.4rem;}
@@ -42,14 +23,7 @@
         .chk-item input[type=checkbox]{accent-color:var(--color-primary);width:14px;height:14px;}
         .chk-item label{cursor:pointer;font-size:.86rem;color:var(--color-text-secondary);}
     </style>
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display:flex;flex:1;">
-<x-layout.app-sidebar />
-<x-layout.main>
+    </x-slot:head>
 
     <x-ui.breadcrumb :items="[
         ['label'=>'Home',      'url'=>'/'],
@@ -132,11 +106,7 @@
         </div>
     </div>
 
-</x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 <script>
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;
 let _members = [];
@@ -208,5 +178,5 @@ async function submitForm() {
 
 loadMembers();
 </script>
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

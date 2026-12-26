@@ -1,13 +1,7 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión — FestiFondo</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<x-layout.document class="min-h-screen flex items-center justify-center px-4">
+    <x-slot:title>Iniciar sesión — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        body { background-color: var(--color-bg-base); color: var(--color-text-primary); }
-
         .card {
             background-color: var(--color-bg-surface);
             border: 1px solid var(--color-border-subtle);
@@ -26,13 +20,13 @@
         .input-field:focus {
             outline: none;
             border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
         }
         .input-field.error { border-color: var(--color-error); }
 
         .btn-primary {
             background-color: var(--color-primary);
-            color: #fff;
+            color: var(--color-text-on-color);
             border-radius: var(--radius-md);
             font-weight: 600;
             transition: background-color 0.2s, transform 0.1s;
@@ -63,8 +57,7 @@
             display: inline-block;
         }
     </style>
-</head>
-<body class="min-h-screen flex items-center justify-center px-4">
+    </x-slot:head>
 
     <div class="w-full max-w-md">
 
@@ -170,6 +163,4 @@
             &copy; {{ date('Y') }} FestiFondo. Todos los derechos reservados.
         </p>
     </div>
-
-</body>
-</html>
+</x-layout.document>

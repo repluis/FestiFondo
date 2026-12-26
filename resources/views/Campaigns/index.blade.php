@@ -1,48 +1,25 @@
-<!DOCTYPE html>
-<html lang="en" style="background:var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Campaigns — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>Campaigns — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;}
-        :root{
-            --color-bg-base:#0A0F1E;--color-bg-surface:#0F172A;--color-bg-elevated:#1E293B;
-            --color-bg-overlay:#263347;--color-primary:#2563EB;--color-primary-hover:#1D4ED8;
-            --color-primary-light:#3B82F6;--color-primary-subtle:#1E3A5F;
-            --color-secondary:#0EA5E9;--color-accent:#06B6D4;
-            --color-text-primary:#F8FAFC;--color-text-secondary:#94A3B8;
-            --color-text-muted:#64748B;--color-text-disabled:#475569;
-            --color-border:#1E293B;--color-border-subtle:#334155;
-            --color-success:#10B981;--color-success-bg:#064E3B;
-            --color-warning:#F59E0B;--color-warning-bg:#451A03;
-            --color-error:#EF4444;--color-error-bg:#450A0A;
-            --color-info:#3B82F6;--color-info-bg:#1E3A5F;
-            --shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 4px 12px rgba(0,0,0,.5);
-            --shadow-lg:0 8px 24px rgba(0,0,0,.6);
-            --radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-full:9999px;
-        }
-        body{background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;display:flex;flex-direction:column;}
         .card{background:var(--color-bg-elevated);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;}
         .data-table{width:100%;border-collapse:collapse;}
         .data-table th{text-align:left;padding:.55rem 1rem;font-size:.72rem;font-weight:600;letter-spacing:.07em;color:var(--color-text-muted);text-transform:uppercase;border-bottom:1px solid var(--color-border);}
         .data-table td{padding:.8rem 1rem;font-size:.875rem;border-bottom:1px solid var(--color-border);color:var(--color-text-secondary);vertical-align:middle;}
-        .data-table tr:last-child td{border-bottom:none;} .data-table tr:hover td{background:rgba(255,255,255,.02);}
+        .data-table tr:last-child td{border-bottom:none;} .data-table tr:hover td{background:var(--color-row-hover);}
         .btn{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .85rem;border-radius:var(--radius-md);font-size:.84rem;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none;}
-        .btn-primary{background:var(--color-primary);color:#fff;} .btn-primary:hover{background:var(--color-primary-hover);}
+        .btn-primary{background:var(--color-primary);color:var(--color-text-on-color);} .btn-primary:hover{background:var(--color-primary-hover);}
         .btn-ghost{background:transparent;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);} .btn-ghost:hover{background:var(--color-bg-elevated);}
         .btn-danger{background:transparent;color:var(--color-error);border:1px solid var(--color-error);} .btn-danger:hover{background:var(--color-error-bg);}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
         .badge{display:inline-flex;align-items:center;padding:.2rem .7rem;border-radius:var(--radius-full);font-size:.75rem;font-weight:600;text-transform:capitalize;}
         .badge-draft{background:var(--color-info-bg);color:var(--color-info);}
         .badge-active{background:var(--color-success-bg);color:var(--color-success);}
-        .badge-completed{background:rgba(6,182,212,.15);color:var(--color-accent);}
+        .badge-completed{background:var(--color-accent-bg);color:var(--color-accent);}
         .badge-cancelled{background:var(--color-bg-overlay);color:var(--color-text-muted);}
         .progress-bar-bg{background:var(--color-bg-overlay);border-radius:var(--radius-full);height:6px;overflow:hidden;min-width:80px;}
         .progress-bar-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--color-primary),var(--color-accent));}
-        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center;padding:1rem;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:center;justify-content:center;padding:1rem;}
         .modal-overlay.open{display:flex;}
         .modal{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl);padding:1.75rem;width:100%;max-width:520px;box-shadow:var(--shadow-md);}
         .modal h3{font-size:1.05rem;font-weight:600;margin-bottom:1.2rem;}
@@ -56,14 +33,7 @@
         .alert-error{background:var(--color-error-bg);color:var(--color-error);}
         #toast{position:fixed;top:1.25rem;right:1.25rem;z-index:9999;padding:.75rem 1.25rem;border-radius:var(--radius-md);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-md);display:none;}
     </style>
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display:flex;flex:1;">
-<x-layout.app-sidebar />
-<x-layout.main>
+    </x-slot:head>
 
     <x-ui.breadcrumb :items="[
         ['label'=>'Home',      'url'=>'/'],
@@ -174,11 +144,7 @@
         </div>
     </div>
 
-</x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 {{-- Modal: Create --}}
 <div class="modal-overlay" id="modal-create">
     <div class="modal">
@@ -324,5 +290,5 @@ async function submitCancel() {
     finally { btn.disabled=false; btn.textContent='Yes, Cancel'; _cancelUuid=null; }
 }
 </script>
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>

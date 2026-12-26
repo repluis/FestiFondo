@@ -1,0 +1,22 @@
+/*
+ * FestiFondo — Utilidades responsive
+ *
+ * Aquí van las clases ff- que cambian según el ancho de pantalla
+ * (los estilos en línea style="..." no admiten @media).
+ *
+ * Puntos de quiebre (los mismos de Tailwind, ver docs/PLAN.md):
+ *   base  0px     celular (diseño por defecto, mobile-first)
+ *   sm    640px   celular grande
+ *   md    768px   tablet
+ *   lg    1024px  escritorio chico — aparece la sidebar
+ *   xl    1280px  escritorio
+ *
+ * Escribir siempre mobile-first:
+ *   .ff-algo { ...celular... }
+ *   @media (min-width: 768px) { .ff-algo { ...tablet... } }
+ *
+ * Se completa en las fases 1 a 3 del plan responsive.
+ */
+
+@layer components {
+}

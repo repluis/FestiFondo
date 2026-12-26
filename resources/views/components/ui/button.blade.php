@@ -6,11 +6,11 @@
 
 @php
 $colors = [
-    'primary'   => 'background: var(--color-primary); color: #fff;',
-    'secondary' => 'background: var(--color-secondary); color: #fff;',
-    'accent'    => 'background: var(--color-accent); color: #0A0F1E;',
+    'primary'   => 'background: var(--color-primary); color: var(--color-text-on-color);',
+    'secondary' => 'background: var(--color-secondary); color: var(--color-text-on-color);',
+    'accent'    => 'background: var(--color-accent); color: var(--color-bg-base);',
     'ghost'     => 'background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border);',
-    'danger'    => 'background: var(--color-error); color: #fff;',
+    'danger'    => 'background: var(--color-error); color: var(--color-text-on-color);',
 ];
 
 $sizes = [

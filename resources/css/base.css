@@ -1,0 +1,29 @@
+/*
+ * FestiFondo — Estilos base
+ *
+ * Estilos globales de elementos HTML que comparten todas las páginas.
+ * Va dentro de @layer base (después del reset de Tailwind), así:
+ *   - las utilidades de Tailwind (sm:, p-4, etc.) pueden sobrescribirlo, y
+ *   - los <style> propios de cada vista también ganan, porque no tienen capa.
+ *
+ * Los colores salen SIEMPRE de colors.css (var(--color-...)); no escribir
+ * valores hexadecimales aquí.
+ */
+
+@layer base {
+    html {
+        background: var(--color-bg-base);
+    }
+
+    body {
+        min-height: 100vh;
+        background: var(--color-bg-base);
+        color: var(--color-text-primary);
+    }
+
+    /* Tailwind 4 deja los botones con cursor por defecto; en la app siempre son clicables. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}

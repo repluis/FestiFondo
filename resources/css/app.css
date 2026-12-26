@@ -1,5 +1,23 @@
+/*
+ * FestiFondo — Hoja de estilos principal (única entrada de Vite)
+ *
+ * Todas las páginas la cargan a través de <x-layout.document>.
+ *
+ *   colors.css      → paleta y tokens (ÚNICO lugar donde se definen colores)
+ *   base.css        → estilos globales de elementos (html, body, botones)
+ *   layout.css      → esqueleto de la app (ff-app, ff-shell)
+ *   responsive.css  → utilidades ff- que cambian con el ancho de pantalla
+ *
+ * Orden de prioridad (de menor a mayor):
+ *   reset de Tailwind → base.css → layout.css / responsive.css → utilidades Tailwind
+ *   → <style> propio de cada vista → style="..." en línea
+ */
+
 @import 'tailwindcss';
 @import './colors.css';
+@import './base.css';
+@import './layout.css';
+@import './responsive.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

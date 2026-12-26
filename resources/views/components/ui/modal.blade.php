@@ -11,7 +11,7 @@ $width  = $widths[$size] ?? $widths['md'];
 
 {{-- Overlay --}}
 <div id="{{ $id }}"
-     style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.7); align-items: center; justify-content: center;"
+     style="display: none; position: fixed; inset: 0; z-index: 50; background: var(--color-backdrop); align-items: center; justify-content: center;"
      onclick="if(event.target===this) document.getElementById('{{ $id }}').style.display='none'">
 
     {{-- Dialog --}}

@@ -1,0 +1,139 @@
+# Bitácora — FestiFondo
+
+Registro cronológico de lo que se hizo en el proyecto, del más reciente al más antiguo.
+El plan y los pendientes están en [PLAN.md](PLAN.md).
+
+**Cómo anotar:** una entrada por día de trabajo, con fecha `AAAA-MM-DD`, qué se hizo, por qué
+(si no es obvio), decisiones tomadas y problemas encontrados. Nunca escribir contraseñas, tokens
+ni datos personales.
+
+---
+
+## 2026-12-26 — Responsive, Fase 0: paleta única y layouts reutilizables
+
+**Qué se hizo**
+- **CSS en un solo lugar:** `app.css` es la única entrada de Vite e importa `colors.css`
+  (tokens), `base.css` (elementos globales), `layout.css` (`.ff-app`, `.ff-shell`) y
+  `responsive.css` (vacío, para las fases siguientes). `base.css` y `layout.css` van en `@layer`
+  para que los estilos de cada vista les ganen sin `!important`.
+- **Layouts reutilizables:** `<x-layout.document>` (HTML, metas, Vite) y `<x-layout.app>`
+  (header + sidebar + main + footer, con slots `title`, `head` y `after`). Las 24 vistas se
+  convirtieron: 18 usan `app` y 6 usan `document`. Ninguna vista arma ya su propio
+  `<!DOCTYPE>`, `<head>` ni `@vite`.
+- **Paleta única:** se borró el bloque `:root` duplicado de 16 vistas (era idéntico a
+  `colors.css`). Los 43 colores sueltos (`#fff`, `#25D366`, `rgba(...)`) pasaron a tokens;
+  se agregaron `--color-text-on-color`, `--color-error-light`, `--color-whatsapp`,
+  `--color-backdrop`, `--color-overlay-strong`, `--color-row-hover`, `--color-focus-ring` y
+  `--color-accent-bg`. Hoy no queda ningún `#hex`, `rgba()` ni color con nombre en las vistas.
+- En el sorteo del Amigo Secreto, `path.setAttribute('stroke', …)` pasó a `path.style.stroke`
+  porque los atributos SVG no aceptan `var()`.
+- Se borraron 854 líneas y se agregaron 168 en las vistas.
+
+**Verificación**
+- Base de datos PostgreSQL desechable en local (puerto 5434) con los seeders del proyecto, y
+  capturas automáticas con Edge headless de 19 páginas más 8 estados interactivos (modales,
+  menú, revelación), antes y después.
+- Las páginas que ya usaban Vite quedaron idénticas píxel por píxel. Las que no lo usaban ahora
+  tienen el reset de Tailwind (interlineado 1.5 y tipografía uniforme en botones y campos).
+- Pasar los colores a tokens no cambió ningún píxel.
+- Tests: 165/165 antes y después (Unit con SQLite; Feature contra la base desechable).
+
+**Decisión:** se unificó en el reset de Tailwind en vez de mantener los estilos por defecto del
+navegador, para que todas las páginas se vean igual que Inicio y Dashboard y para tener una base
+coherente para el trabajo responsive.
+
+**Hallazgos (no se tocaron):**
+- Las vistas `Auth/index`, `FundRaising/create`, `FundRaising/edit` y `FundRaising/show` no las usa
+  ninguna ruta.
+- `TransactionController` devuelve vistas `Transactions.*` que no existen.
+- En local, el `.env` apunta a PostgreSQL en el puerto 5432 (servicio 17 detenido); el servicio
+  que corre es el 18 en el puerto 5433.
+
+## 2026-12-26 — Documentación y plan responsive
+
+- Se crean `docs/ARQUITECTURA.md`, `docs/PLAN.md` y `docs/BITACORA.md`.
+- Revisión del front para planificar el diseño responsive. Hallazgos:
+  - Cada vista es un HTML completo; no hay layout padre.
+  - Unos 780 estilos en línea; 16 vistas redeclaran la paleta `:root` en vez de usar `colors.css`.
+  - Solo 7 de 24 vistas cargan Vite (y por lo tanto Tailwind).
+  - Sidebar fija de 240px y header sin menú móvil.
+  - Solo 5 vistas tienen `@media`.
+- **Decisión:** el trabajo responsive se hace con clases `ff-` en un `responsive.css` y puntos de
+  quiebre de Tailwind (640/768/1024/1280); se empieza por las páginas públicas.
+- Sin cambios de código en esta entrada.
+
+## 2026-12-26 — Migración de Render a alwaysdata
+
+**Motivo:** en el plan gratuito de Render el servicio se duerme cuando nadie lo usa y la base
+gratuita vence; alwaysdata mantiene el sitio activo y da acceso SSH.
+
+**Pasos realizados**
+1. Sitio PHP creado en alwaysdata con raíz `~/festifondo/public/`.
+2. Base PostgreSQL 16 creada en alwaysdata.
+3. Código traído con `git clone` por SSH.
+4. PHP del SSH cambiado de 8.2 a 8.4 mediante `PATH` en `~/.bashrc` (Laravel 13 exige 8.3+).
+5. `vendor` de producción armado en local (`--no-dev`, 77 paquetes, ~23 MB) y subido como
+   `vendor.tar.gz` de 4.4 MB.
+6. `APP_KEY` generada y `.env` de producción configurado (`LOG_CHANNEL=daily`, `QUEUE_CONNECTION=sync`).
+7. Migraciones ejecutadas (98).
+8. Datos copiados de Render a alwaysdata.
+
+**Problemas y soluciones**
+| Problema | Causa | Solución |
+|---|---|---|
+| Al subir el proyecto completo, el panel rechazaba la carga | Se incluían `node_modules` y `vendor` (>100 MB en miles de archivos) | Subir solo el código por git; nunca subir `node_modules` |
+| `composer install` → "Root composer.json requires php ^8.3" | El SSH usaba PHP 8.2 | `PATH` a PHP 8.4 en `~/.bashrc` y `php $(which composer)` |
+| `composer install` → "Disk quota exceeded" | Caché de zips + descompresión temporal superan los 200 MB del plan; además, carpetas viejas (`www1`) ocupaban espacio | Borrar carpetas viejas y la caché; armar `vendor` en local y subirlo comprimido |
+| `migrate` intentaba conectar a `127.0.0.1` | Líneas `DB_*` comentadas en el `.env` copiado de `.env.example` | Descomentar y completar `DB_*` |
+| `pg_dump` no podía leer la base de Render | Render usa PostgreSQL 18; los clientes disponibles eran 16 y 17 | Esquema por migraciones de Laravel + copia de datos tabla por tabla con `psql \copy` en CSV |
+
+**Migración de datos**
+- Se compararon antes las 98 migraciones y las columnas de las 30 tablas: idénticas.
+- Se copiaron 16 tablas con datos en una sola transacción (1 usuario, 12 miembros, 144 cuotas,
+  1.449 multas, 97 transacciones, 88 detalles, 29 registros de auditoría, campañas, gastos,
+  presupuestos, devoluciones y Amigo Secreto).
+- Se reajustaron las secuencias de `id` y `oid` al máximo copiado.
+- Verificación: cantidad de filas y hash del contenido de las 23 tablas de datos → todas coinciden.
+- No se copiaron `cache` ni `sessions` (los usuarios deben iniciar sesión de nuevo).
+- Render no se modificó.
+
+**Pendiente:** subir `public/build`, confirmar PHP 8.4 en el sitio, rotar contraseñas de las
+bases, revocar el token de GitHub del remoto y dar de baja Render.
+
+## 2026-12-17 — Devoluciones, presupuestos y resumen de caja
+- Devoluciones a miembros, tarjeta "Devuelto" y meta de campaña opcional.
+- Las devoluciones pasan a modelarse como **salidas de caja** en lugar de pagos negativos.
+- Corrección: scripts de la página de campaña rotos por el historial de devoluciones.
+- Presupuestos de campaña para reservar dinero para compras planificadas.
+- Botón de WhatsApp "Resumen de caja".
+
+## 2026-12-13 — Gastos de campaña
+- Sección de gastos para registrar en qué se usa el dinero recaudado.
+- Tests del Amigo Secreto: URLs de demo con IDs numéricos en lugar de nombres.
+
+## 2026-12-01 — Texto de WhatsApp con mora
+- El texto para compartir muestra la deuda de cuotas y el desglose de multas.
+- Se separa en dos botones: "con mora" y "sin mora"; el segundo excluye las multas de todos los totales.
+
+## 2026-11-24 — Amigo Secreto
+- El nombre revelado se oculta 5 segundos después de mostrarse.
+
+## 2026-11-21 — Inicio con datos reales y proceso de cobros reversible
+- Inicio y dashboard con datos reales; las secciones privadas se ocultan a invitados. Se reescribe el README.
+- Proceso de cobros y multas con vista previa, guardado atómico y opción de revertir.
+- Botón "Copiar texto" para compartir la transparencia de la campaña por WhatsApp.
+
+## 2026-11-15 — Multas retroactivas y Amigo Secreto
+- La cuota mensual se genera solo al llegar la fecha de vencimiento.
+- El proceso toma la campaña de cada miembro (corrige ejecuciones con varias campañas).
+- Multas: una por día desde la cuota impaga más antigua (o el día siguiente a la última multa)
+  hasta hoy, para no saltar días si el proceso no corre diario.
+- Cada pago guarda el total pagado antes y después; nuevas columnas en el reporte.
+- Tests unitarios y de integración del proceso de cobros.
+- Juego de Amigo Secreto con enlaces privados de revelación e historial de sorteos.
+
+## 2026-06-19 — Inicio del proyecto y primer despliegue
+- Commit inicial: plataforma de ahorro colaborativo FestiFondo con arquitectura DDD.
+- Configuración de despliegue en Railway (luego Render con Docker): ajustes de Vite, arranque
+  con `start.sh`, migraciones en runtime, healthcheck y confianza en proxies para HTTPS.
+- Endpoint `/run-seeds` protegido con `SEED_TOKEN` para cargar datos iniciales.

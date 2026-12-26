@@ -1,36 +1,9 @@
-<!DOCTYPE html>
-<html lang="es" style="background: var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+<x-layout.document class="ff-app">
+    <x-slot:title>Tu Amigo Secreto — FestiFondo</x-slot:title>
+    <x-slot:head>
     <meta name="robots" content="noindex, nofollow">
-    <title>Tu Amigo Secreto — FestiFondo</title>
+
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
-
-        :root {
-            --color-bg-base:        #0A0F1E;
-            --color-bg-surface:     #0F172A;
-            --color-bg-elevated:    #1E293B;
-            --color-bg-overlay:     #263347;
-            --color-primary:        #2563EB;
-            --color-primary-light:  #3B82F6;
-            --color-primary-subtle: #1E3A5F;
-            --color-accent:         #06B6D4;
-            --color-text-primary:   #F8FAFC;
-            --color-text-secondary: #94A3B8;
-            --color-text-muted:     #64748B;
-            --color-border:         #1E293B;
-            --color-border-subtle:  #334155;
-            --color-success:    #10B981;
-            --color-warning:    #F59E0B;
-            --color-error:      #EF4444;
-            --shadow-lg: 0 8px 24px rgba(0,0,0,.6);
-            --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
-        }
-
         .stage {
             flex: 1; display: flex; align-items: center; justify-content: center;
             padding: 2rem 1rem; position: relative; overflow: hidden;
@@ -59,7 +32,7 @@
         .gift-lid { bottom: 70px; width: 116px; height: 24px; transform-origin: left bottom; }
         .gift-box::after, .gift-lid::after {
             content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 16px;
-            transform: translateX(-50%); background: #F8FAFC; opacity: .9;
+            transform: translateX(-50%); background: var(--color-text-primary); opacity: .9;
         }
         .gift-bow {
             position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%);
@@ -118,8 +91,7 @@
             .name { opacity: 1; }
         }
     </style>
-</head>
-<body style="background: var(--color-bg-base); color: var(--color-text-primary); min-height: 100vh; display: flex; flex-direction: column;">
+    </x-slot:head>
 
 <div class="stage" id="stage">
     <div class="panel">
@@ -232,7 +204,7 @@
     })();
 
     function confetti() {
-        const colors = ['#2563EB', '#06B6D4', '#10B981', '#F59E0B', '#F8FAFC', '#EF4444'];
+        const colors = ['var(--color-primary)', 'var(--color-accent)', 'var(--color-success)', 'var(--color-warning)', 'var(--color-text-primary)', 'var(--color-error)'];
         const stage = document.getElementById('stage');
         for (let i = 0; i < 90; i++) {
             const c = document.createElement('div');
@@ -248,6 +220,4 @@
     }
 </script>
 @endif
-
-</body>
-</html>
+</x-layout.document>

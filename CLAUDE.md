@@ -98,13 +98,45 @@ resources/
 │       ├── edit.blade.php     ← formulario de edición
 │       └── show.blade.php     ← detalle
 ├── css/
-│   └── app.css                ← Tailwind CSS 4 (@source directives)
+│   ├── app.css                ← única entrada de Vite (Tailwind 4 + imports)
+│   ├── colors.css             ← ÚNICO lugar con colores (tokens --color-*)
+│   ├── base.css               ← estilos globales de elementos
+│   ├── layout.css             ← esqueleto de la app (.ff-app, .ff-shell)
+│   └── responsive.css         ← utilidades ff- por ancho de pantalla
 └── js/
     └── app.js
 ```
 
 - El nombre de la carpeta en `views/` debe coincidir **exactamente** con el nombre del módulo en `src/`.
 - Las vistas se referencian como `'{ModuleName}.index'`, `'{ModuleName}.create'`, etc.
+
+### Layouts (obligatorio)
+- Toda vista usa un layout; **nunca** escribe su propio `<!DOCTYPE>`, `<head>` ni `@vite`.
+  - Páginas internas → `<x-layout.app>` (header + sidebar + contenido + footer).
+  - Páginas sin menú (login, enlaces públicos) → `<x-layout.document>`.
+- Slots: `title` (texto de `<title>`), `head` (`<style>`/`<meta>` propios), contenido principal,
+  y `after` (modales, toasts y `<script>`; solo en `x-layout.app`).
+
+```blade
+<x-layout.app>
+    <x-slot:title>Miembros — FestiFondo</x-slot:title>
+    <x-slot:head><style>/* estilos propios de la página */</style></x-slot:head>
+
+    ...contenido...
+
+    <x-slot:after><script>...</script></x-slot:after>
+</x-layout.app>
+```
+
+### Colores y CSS (obligatorio)
+- Los colores se definen **solo** en `resources/css/colors.css`. En vistas, componentes y JS se usa
+  siempre `var(--color-...)`: nada de `#hex`, `rgba()` ni nombres (`white`) sueltos.
+- ¿Falta un color? Se agrega a `colors.css` con un nombre que diga para qué sirve.
+- En SVG usar `el.style.stroke` / `el.style.fill` (los atributos no aceptan `var()`).
+- `resources/css/app.css` es la única entrada de Vite: importa `colors.css`, `base.css`,
+  `layout.css` y `responsive.css`. Las clases compartidas llevan prefijo `ff-`.
+- Lo que deba cambiar según el ancho de pantalla va en `responsive.css` (mobile-first,
+  breakpoints de Tailwind: 640 / 768 / 1024 / 1280); los `style="..."` no admiten `@media`.
 
 ---
 

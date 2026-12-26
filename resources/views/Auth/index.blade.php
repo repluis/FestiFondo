@@ -1,10 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Auth</title>
-</head>
-<body>
+<x-layout.document>
+    <x-slot:title>Auth</x-slot:title>
+
     <h1>Auth</h1>
-</body>
-</html>
+</x-layout.document>

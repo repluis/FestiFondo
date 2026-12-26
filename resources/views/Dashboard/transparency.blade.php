@@ -2,20 +2,17 @@
     $campaignName = ucfirst(str_replace('_', ' ', $campaign));
     $max = max(array_column($members, 'total') ?: [0]) ?: 1;
 @endphp
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<x-layout.document>
+    <x-slot:title>Transparencia — {{ $campaignName }}</x-slot:title>
+    <x-slot:head>
     <meta name="robots" content="noindex, nofollow">
-    <title>Transparencia — {{ $campaignName }}</title>
+
     {{-- Vista previa al compartir por WhatsApp/redes --}}
     <meta property="og:title" content="Transparencia financiera — {{ $campaignName }}">
     <meta property="og:description" content="Lo que ha aportado cada integrante de la campaña.">
     <meta property="og:type" content="website">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        body { background: var(--color-bg-base); color: var(--color-text-primary); margin: 0; min-height: 100vh; }
         .wrap { max-width: 640px; margin: 0 auto; padding: 2rem 1rem 3rem; }
         .head { text-align: center; margin-bottom: 1.75rem; }
         .head .icon { font-size: 2.5rem; }
@@ -45,8 +42,8 @@
         .total .amount { font-size: 1.15rem; }
         .note { text-align: center; color: var(--color-text-muted); font-size: .75rem; margin-top: 1.25rem; line-height: 1.6; }
     </style>
-</head>
-<body>
+    </x-slot:head>
+
     <div class="wrap">
         <div class="head">
             <div class="icon">🤝</div>
@@ -81,5 +78,4 @@
             FestiFondo
         </p>
     </div>
-</body>
-</html>
+</x-layout.document>

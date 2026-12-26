@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html lang="es" style="background:var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transferencia de Fondos — FestiFondo</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        body { background: var(--color-bg-base); color: var(--color-text-primary); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-    </style>
-</head>
-<body>
-
-<x-layout.app-header />
-
-<div style="display:flex;flex:1;">
-    <x-layout.app-sidebar />
-    <x-layout.main>
+<x-layout.app>
+    <x-slot:title>Transferencia de Fondos — FestiFondo</x-slot:title>
+    <x-slot:head>
+    
+    </x-slot:head>
 
         <div style="
             display: flex;
@@ -35,10 +22,4 @@
             </p>
         </div>
 
-    </x-layout.main>
-</div>
-
-<x-layout.footer />
-
-</body>
-</html>
+</x-layout.app>

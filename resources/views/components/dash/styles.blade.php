@@ -11,7 +11,7 @@
         transition: color .15s, border-color .15s;
     }
     .dash-link:hover { color: var(--color-text-primary); border-color: var(--color-text-secondary); }
-    .dash-link.primary { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    .dash-link.primary { background: var(--color-primary); color: var(--color-text-on-color); border-color: var(--color-primary); }
 
     .dash-grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
     .dash-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }

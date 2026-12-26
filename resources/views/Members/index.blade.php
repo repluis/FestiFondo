@@ -1,46 +1,7 @@
-<!DOCTYPE html>
-<html lang="en" style="background: var(--color-bg-base);">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Members — FestiFondo</title>
+<x-layout.app>
+    <x-slot:title>Members — FestiFondo</x-slot:title>
+    <x-slot:head>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
-
-        :root {
-            --color-bg-base:        #0A0F1E;
-            --color-bg-surface:     #0F172A;
-            --color-bg-elevated:    #1E293B;
-            --color-bg-overlay:     #263347;
-            --color-primary:        #2563EB;
-            --color-primary-hover:  #1D4ED8;
-            --color-primary-light:  #3B82F6;
-            --color-primary-subtle: #1E3A5F;
-            --color-secondary:       #0EA5E9;
-            --color-accent:       #06B6D4;
-            --color-text-primary:   #F8FAFC;
-            --color-text-secondary: #94A3B8;
-            --color-text-muted:     #64748B;
-            --color-text-disabled:  #475569;
-            --color-border:        #1E293B;
-            --color-border-subtle: #334155;
-            --color-success:    #10B981;
-            --color-success-bg: #064E3B;
-            --color-warning:    #F59E0B;
-            --color-warning-bg: #451A03;
-            --color-error:      #EF4444;
-            --color-error-bg:   #450A0A;
-            --color-info:       #3B82F6;
-            --color-info-bg:    #1E3A5F;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
-            --shadow-md: 0 4px 12px rgba(0,0,0,.5);
-            --shadow-lg: 0 8px 24px rgba(0,0,0,.6);
-            --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
-            --radius-xl: 16px; --radius-full: 9999px;
-        }
-
         .field-error { font-size: 0.8rem; color: var(--color-error); margin-top: 0.25rem; display: none; }
         .field-error.show { display: block; }
         .toast {
@@ -52,18 +13,7 @@
         .toast.success { background: var(--color-success-bg); color: var(--color-success); display: flex; }
         .toast.error   { background: var(--color-error-bg);   color: var(--color-error);   display: flex; }
     </style>
-</head>
-<body style="background: var(--color-bg-base); color: var(--color-text-primary); min-height: 100vh; display: flex; flex-direction: column;">
-
-{{-- HEADER --}}
-<x-layout.app-header />
-
-{{-- BODY --}}
-<div style="display: flex; flex: 1;">
-
-    <x-layout.app-sidebar />
-
-    <x-layout.main>
+    </x-slot:head>
 
         {{-- Breadcrumb --}}
         <x-ui.breadcrumb :items="[
@@ -194,11 +144,7 @@
 
         </x-ui.card>
 
-    </x-layout.main>
-</div>
-
-<x-layout.footer />
-
+    <x-slot:after>
 {{-- ── MODAL: Create Member ────────────────────────────────────────────────── --}}
 <x-ui.modal id="modal-create" title="New Member" size="lg">
     <form id="form-create" onsubmit="submitCreate(event)">
@@ -457,6 +403,5 @@ async function submitDeactivate() {
     }
 }
 </script>
-
-</body>
-</html>
+    </x-slot:after>
+</x-layout.app>
