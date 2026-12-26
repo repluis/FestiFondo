@@ -1,0 +1,140 @@
+/*
+ * FestiFondo — Navegación
+ *
+ *   .ff-nav / .ff-dropdown*   → menú desplegable del header (solo escritorio, ver layout.css)
+ *   .ff-side-*                → enlaces de la barra lateral y del menú móvil
+ *
+ * El contenido del menú sale de config/navigation.php (Src\Shared\...\Navigation\Menu).
+ */
+
+@layer components {
+    /* ── Menú desplegable del header ─────────────────────── */
+    .ff-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .ff-dropdown {
+        position: relative;
+    }
+
+    .ff-dropdown-btn,
+    .ff-nav-home {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        background: transparent;
+        border: none;
+        text-decoration: none;
+        transition: color 0.15s, background 0.15s;
+    }
+    .ff-dropdown-btn:hover,
+    .ff-nav-home:hover {
+        color: var(--color-text-primary);
+        background: var(--color-bg-overlay);
+    }
+    .ff-dropdown-btn.active,
+    .ff-nav-home.active {
+        color: var(--color-primary-light);
+        background: var(--color-primary-subtle);
+    }
+
+    .ff-dropdown-btn svg {
+        transition: transform 0.2s;
+        flex-shrink: 0;
+    }
+    .ff-dropdown.open .ff-dropdown-btn svg {
+        transform: rotate(180deg);
+    }
+
+    .ff-dropdown-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        min-width: 180px;
+        background: var(--color-bg-elevated);
+        border: 1px solid var(--color-border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 0.35rem;
+        z-index: 100;
+    }
+    .ff-dropdown.open .ff-dropdown-menu {
+        display: block;
+    }
+
+    .ff-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        transition: color 0.15s, background 0.15s;
+    }
+    .ff-dropdown-item:hover {
+        color: var(--color-text-primary);
+        background: var(--color-bg-overlay);
+    }
+    .ff-dropdown-item.active {
+        color: var(--color-primary-light);
+        background: var(--color-primary-subtle);
+        font-weight: 600;
+    }
+
+    /* ── Barra lateral / menú móvil ──────────────────────── */
+    .ff-side-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* <div class="ff-side-label"><span>Sección</span></div> */
+    .ff-side-label {
+        padding: 0 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    .ff-side-label:not(:first-child) {
+        margin-top: 1.25rem;
+    }
+    .ff-side-label > span {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--color-text-muted);
+        font-weight: 600;
+    }
+
+    .ff-side-link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        margin: 0 0.5rem 0.15rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--color-text-secondary);
+        background: transparent;
+        text-decoration: none;
+        transition: color 0.15s, background 0.15s;
+    }
+    .ff-side-link:hover {
+        background: var(--color-bg-overlay);
+        color: var(--color-text-primary);
+    }
+    .ff-side-link.active,
+    .ff-side-link.active:hover {
+        font-weight: 600;
+        color: var(--color-primary-light);
+        background: var(--color-primary-subtle);
+    }
+}

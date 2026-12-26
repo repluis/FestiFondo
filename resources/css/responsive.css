@@ -15,7 +15,9 @@
  *   .ff-algo { ...celular... }
  *   @media (min-width: 768px) { .ff-algo { ...tablet... } }
  *
- * Se completa en las fases 1 a 3 del plan responsive.
+ * Aquí van utilidades reutilizables por cualquier vista (grillas, formularios,
+ * tablas…). Los componentes con comportamiento propio (header, sidebar) llevan
+ * sus @media en su archivo (layout.css). Se completa en las fases 2 y 3.
  */
 
 @layer components {

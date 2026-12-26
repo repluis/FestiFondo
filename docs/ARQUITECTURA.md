@@ -104,9 +104,28 @@ resources/css/
 ├── app.css                       ← ÚNICA entrada de Vite: importa todo lo de abajo + Tailwind 4
 ├── colors.css                    ← ÚNICO lugar donde se definen colores (tokens --color-*, sombras, radios)
 ├── base.css                      ← estilos globales de elementos (html, body, botones)
-├── layout.css                    ← esqueleto de la app (.ff-app, .ff-shell)
-└── responsive.css                ← utilidades ff- que cambian con el ancho (fases 1–3)
+├── layout.css                    ← esqueleto: header, sidebar / menú móvil, contenido (con sus @media)
+├── navigation.css                ← menú desplegable del header y enlaces de la sidebar
+└── responsive.css                ← utilidades ff- genéricas que cambian con el ancho (fases 2–3)
+resources/js/
+└── app.js                        ← JS común: menú desplegable y menú lateral (atributos data-ff-*)
+config/
+└── navigation.php                ← ÚNICA definición del menú (secciones, enlaces, quién los ve)
+src/Shared/Infrastructure/Navigation/
+└── Menu.php                      ← lee config/navigation.php, filtra por sesión y marca el activo
 ```
+
+### Navegación
+
+| Ancho        | Header                                   | Sidebar                                                    |
+|--------------|------------------------------------------|------------------------------------------------------------|
+| < 640px      | ☰ · logo · Salir                          | Panel deslizable con el menú completo (Inicio + todas las secciones) |
+| 640–1023px   | ☰ · logo · Dashboard · Salir              | Igual que arriba                                           |
+| ≥ 1024px     | logo · menú desplegable · Dashboard · Salir | Columna fija de 240px con la sección de la página actual |
+
+El menú se define **solo** en `config/navigation.php`. Para agregar un módulo al menú se agrega
+ahí y aparece en el desplegable, en la sidebar y en el menú móvil. `'auth' => true` lo oculta a
+invitados y `'sidebar' => false` lo saca de la sidebar de escritorio (caso de Reportes).
 
 ### 3.2 Cómo se arma una página
 
@@ -154,7 +173,7 @@ menú que quiera header/footer apilados, usar `class="ff-app"`.
 | Tailwind                   | Disponible en todas las páginas (reset + utilidades). Hoy solo `Auth/login` y `Auth/register` usan clases utilitarias |
 | Forma de aplicar estilos   | Mayormente **estilos en línea** (`style="..."`) y `<style>` por vista; lo que deba cambiar con el ancho se mueve a clases `ff-` |
 | Clases propias             | Prefijo `ff-` para clases compartidas (`ff-app`, `ff-shell`, `ff-nav`, `ff-dropdown`, …); clases locales por página (`cards-row`, `toast`, …) |
-| Interacción                | JavaScript en línea por vista (sin framework); `fetch` + JSON para acciones dentro de una página |
+| Interacción                | Común (menús): `resources/js/app.js` con atributos `data-ff-*`. Por página: `<script>` en el slot `after` (sin framework), `fetch` + JSON |
 
 **Orden de prioridad del CSS** (de menor a mayor): reset de Tailwind → `base.css` →
 `layout.css` / `responsive.css` → utilidades de Tailwind → `<style>` de cada vista → `style="..."`.
@@ -173,10 +192,8 @@ les gana sin necesidad de `!important`.
   `components/dash/styles` y `Games/secret-santa-reveal` (este último solo para reducir animaciones).
 - Los estilos en línea **no admiten media queries**: todo lo que deba cambiar según el ancho
   tiene que pasar a una clase en `responsive.css`.
-- Puntos que rompen en pantallas chicas:
-  - `app-sidebar`: ancho fijo de 240px siempre visible; en un celular se come casi toda la pantalla.
-  - `app-header`: logo, menú de 4 desplegables y botones en una sola fila de 64px; no hay menú hamburguesa.
-  - `main`: padding horizontal de 1.5rem, sin ajuste para móvil.
+- Resuelto en la Fase 1: header con ☰, sidebar deslizable y padding del contenido según el ancho.
+- Puntos que todavía rompen en pantallas chicas (Fases 2 y 3):
   - 43 usos de `grid-template-columns` con columnas fijas que no se reacomodan.
   - 11 tablas; `x-ui.table` ya tiene `overflow-x: auto`, pero las tablas escritas a mano no siempre.
   - Modales con ancho fijo.

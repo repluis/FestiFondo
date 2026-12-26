@@ -38,6 +38,9 @@
         </x-layout.main>
     </div>
 
+    {{-- Fondo oscuro del menú lateral en celular/tablet (tocarlo cierra el menú) --}}
+    <div class="ff-backdrop" data-ff-menu-close aria-hidden="true"></div>
+
     <x-layout.footer />
 
     {{ $after ?? '' }}

@@ -5,19 +5,260 @@
  *   <x-layout.document>  → <body>
  *   <x-layout.app>       → <body class="ff-app"> + header + .ff-shell (sidebar + main) + footer
  *
+ * Mobile-first: los estilos base son para celular/tablet; el bloque
+ * @media (min-width: 1024px) es el escritorio (sidebar fija, menú desplegable arriba).
+ *
+ *   < 1024px  → botón ☰ en el header; la sidebar es un panel deslizable con fondo oscuro
+ *   ≥ 1024px  → sidebar fija de 240px y menú desplegable en el header (como siempre)
+ *
  * Prefijo ff- para no chocar con Tailwind ni con las clases propias de cada vista.
  */
 
 @layer components {
-    /* Página completa: header arriba, contenido que crece, footer abajo. */
+    /* ── Página ──────────────────────────────────────────── */
     .ff-app {
         display: flex;
         flex-direction: column;
+    }
+
+    /* Bloquea el scroll de la página mientras el menú móvil está abierto. */
+    .ff-app.ff-menu-open {
+        overflow: hidden;
     }
 
     /* Fila principal: sidebar + contenido. */
     .ff-shell {
         display: flex;
         flex: 1;
+    }
+
+    /* ── Header ──────────────────────────────────────────── */
+    .ff-header {
+        background: var(--color-bg-surface);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .ff-header-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        height: 64px;
+    }
+
+    .ff-header-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .ff-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-primary-light);
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+
+    /* Botón ☰ (solo celular/tablet) */
+    .ff-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-subtle);
+        background: transparent;
+        color: var(--color-text-primary);
+    }
+    .ff-menu-btn:hover {
+        background: var(--color-bg-overlay);
+    }
+
+    /* El menú desplegable no entra en pantallas chicas: sus enlaces están en el menú lateral. */
+    .ff-header .ff-nav {
+        display: none;
+    }
+
+    /* Botones de sesión */
+    .ff-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+    .ff-header-actions form {
+        margin: 0;
+    }
+
+    .ff-header-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.9rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+        color: var(--color-text-secondary);
+        border: 1px solid var(--color-border-subtle);
+        background: transparent;
+    }
+    .ff-header-btn--primary {
+        padding: 0.4rem 1rem;
+        border: 0;
+        background: var(--color-primary);
+        color: var(--color-text-on-color);
+    }
+
+    /* En celular se ocultan los botones que ya están en el menú lateral (ej. Dashboard). */
+    .ff-header-btn--optional {
+        display: none;
+    }
+
+    /* ── Sidebar / menú lateral ──────────────────────────── */
+    .ff-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 70;
+        width: min(280px, 85vw);
+        height: 100dvh;
+        overflow-y: auto;
+        background: var(--color-bg-surface);
+        border-right: 1px solid var(--color-border);
+        display: flex;
+        flex-direction: column;
+        padding: 0 0 1rem;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0.25s;
+    }
+    .ff-menu-open .ff-sidebar {
+        transform: none;
+        visibility: visible;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Cabecera del menú lateral: logo + cerrar (solo celular/tablet) */
+    .ff-sidebar-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        flex-shrink: 0;
+        padding: 0 0.75rem 0 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    /* Escritorio: solo la sección activa · Celular: menú completo */
+    .ff-sidebar-desktop {
+        display: none;
+    }
+    .ff-sidebar-mobile {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Fondo oscuro detrás del menú lateral */
+    .ff-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: var(--color-backdrop);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+    }
+    .ff-menu-open .ff-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* ── Contenido ───────────────────────────────────────── */
+    .ff-main {
+        flex: 1;
+        min-width: 0; /* deja que tablas anchas hagan scroll dentro y no estiren la página */
+        min-height: 100vh;
+        background: var(--color-bg-base);
+        color: var(--color-text-primary);
+        padding: 1.25rem 1rem;
+    }
+
+    .ff-container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    /* ── Celular grande (≥ 640px) ────────────────────────── */
+    @media (min-width: 640px) {
+        .ff-header-btn--optional {
+            display: inline-flex;
+        }
+    }
+
+    /* ── Tablet (≥ 768px) ────────────────────────────────── */
+    @media (min-width: 768px) {
+        .ff-header-inner {
+            padding: 0 1.5rem;
+        }
+        .ff-main {
+            padding: 1.5rem;
+        }
+    }
+
+    /* ── Escritorio (≥ 1024px): como era antes del responsive ── */
+    @media (min-width: 1024px) {
+        .ff-header-inner {
+            gap: 0;
+        }
+        .ff-logo {
+            font-size: 1.5rem;
+        }
+        .ff-menu-btn,
+        .ff-sidebar-head,
+        .ff-sidebar-mobile,
+        .ff-backdrop {
+            display: none;
+        }
+        .ff-header .ff-nav {
+            display: flex;
+        }
+
+        .ff-sidebar {
+            position: static;
+            z-index: auto;
+            width: 240px;
+            height: auto;
+            min-height: 100vh;
+            overflow: visible;
+            padding: 1rem 0;
+            transform: none;
+            visibility: visible;
+            transition: none;
+            box-shadow: none;
+        }
+        .ff-sidebar-desktop {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ff-main {
+            min-width: auto;
+            padding: 2rem 1.5rem;
+        }
     }
 }

@@ -1,14 +1,23 @@
-<header style="background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-sm);">
-    <div style="max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 64px;">
+{{--
+    Barra superior: [☰] Logo ......... {{ $slot }} (menú y botones de sesión).
+    El botón ☰ solo se ve bajo 1024px y abre el menú lateral (resources/js/app.js).
+--}}
+<header class="ff-header">
+    <div class="ff-header-inner">
 
-        {{-- Logo --}}
-        <a href="/" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-            <span style="font-size: 1.5rem; font-weight: 700; color: var(--color-primary-light); letter-spacing: -0.02em;">
-                {{ config('app.name', 'FestiFondo') }}
-            </span>
-        </a>
+        <div class="ff-header-brand">
+            <button type="button" class="ff-menu-btn" data-ff-menu-toggle
+                    aria-controls="ff-sidebar" aria-expanded="false" aria-label="Abrir menú">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
 
-        {{-- Slot for extra content (nav, actions, etc.) --}}
+            <a href="/" class="ff-logo">
+                <span>{{ config('app.name', 'FestiFondo') }}</span>
+            </a>
+        </div>
+
         {{ $slot }}
 
     </div>

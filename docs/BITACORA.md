@@ -9,6 +9,31 @@ ni datos personales.
 
 ---
 
+## 2026-12-26 — Responsive, Fase 1: estructura móvil
+
+**Qué se hizo**
+- **Menú en un solo lugar:** `config/navigation.php` define las secciones y enlaces;
+  `Src\Shared\Infrastructure\Navigation\Menu` filtra las secciones privadas para invitados y
+  marca los enlaces activos. Antes el menú estaba copiado en `app-nav` y en `app-sidebar`.
+- **Header:** botón ☰ bajo 1024px. El menú desplegable se oculta bajo 1024px, el logo se achica
+  y "Dashboard" se oculta bajo 640px, porque está en el menú lateral.
+- **Sidebar:** bajo 1024px es un panel deslizable (máx. 280px) con fondo oscuro. Muestra el menú
+  completo (Inicio + todas las secciones) y se cierra con ✕, tocando el fondo, con Esc, al
+  elegir un enlace o al agrandar la ventana. Mientras está abierto bloquea el scroll de la página.
+  En escritorio sigue igual: columna de 240px con la sección activa.
+- **Contenido:** padding según el ancho y `min-width: 0`, para que las tablas anchas hagan
+  scroll dentro de su recuadro y no estiren la página.
+- Los estilos en línea del header, la sidebar y el main pasaron a clases (`layout.css` y el nuevo
+  `navigation.css`). El JS del menú pasó de un `<script>` en el componente a `resources/js/app.js`,
+  con atributos `data-ff-*` en vez de `onclick`.
+
+**Verificación**
+- Escritorio idéntico a la Fase 0 (19 páginas + 8 estados interactivos, píxel por píxel).
+- 768px: ninguna página con scroll horizontal. 360px: 14/19 páginas sin scroll horizontal; las
+  otras 5 se desbordan por contenido de la página (Fases 2 y 3).
+- 15 comprobaciones automáticas del menú móvil en 390px: todas OK.
+- Tests 165/165.
+
 ## 2026-12-26 — Responsive, Fase 0: paleta única y layouts reutilizables
 
 **Qué se hizo**

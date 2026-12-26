@@ -101,8 +101,9 @@ resources/
 │   ├── app.css                ← única entrada de Vite (Tailwind 4 + imports)
 │   ├── colors.css             ← ÚNICO lugar con colores (tokens --color-*)
 │   ├── base.css               ← estilos globales de elementos
-│   ├── layout.css             ← esqueleto de la app (.ff-app, .ff-shell)
-│   └── responsive.css         ← utilidades ff- por ancho de pantalla
+│   ├── layout.css             ← esqueleto: header, sidebar / menú móvil, contenido
+│   ├── navigation.css         ← menú desplegable y enlaces de la sidebar
+│   └── responsive.css         ← utilidades ff- genéricas por ancho de pantalla
 └── js/
     └── app.js
 ```
@@ -135,8 +136,15 @@ resources/
 - En SVG usar `el.style.stroke` / `el.style.fill` (los atributos no aceptan `var()`).
 - `resources/css/app.css` es la única entrada de Vite: importa `colors.css`, `base.css`,
   `layout.css` y `responsive.css`. Las clases compartidas llevan prefijo `ff-`.
-- Lo que deba cambiar según el ancho de pantalla va en `responsive.css` (mobile-first,
-  breakpoints de Tailwind: 640 / 768 / 1024 / 1280); los `style="..."` no admiten `@media`.
+- Lo que deba cambiar según el ancho de pantalla va en CSS (mobile-first, breakpoints de
+  Tailwind: 640 / 768 / 1024 / 1280): utilidades genéricas en `responsive.css`; header y sidebar
+  en `layout.css`. Los `style="..."` no admiten `@media`.
+
+### Menú y JavaScript común
+- El menú se define **solo** en `config/navigation.php` (lo leen el desplegable, la sidebar y el
+  menú móvil a través de `Src\Shared\Infrastructure\Navigation\Menu`). Un módulo nuevo se agrega ahí.
+- El JS común va en `resources/js/app.js` con atributos `data-ff-*` (no `onclick` a funciones
+  globales). El JS propio de una página va en el slot `after` de su layout.
 
 ---
 

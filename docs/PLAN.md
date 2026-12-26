@@ -35,7 +35,7 @@ Leyenda: ✅ hecho · 🔄 en curso · ⏳ pendiente
 
 ---
 
-## 2. Lo nuevo: diseño responsive 🔄 (Fase 0 terminada; sigue la Fase 1)
+## 2. Lo nuevo: diseño responsive 🔄 (Fases 0 y 1 terminadas; sigue la Fase 2)
 
 ### Objetivo
 Que todas las páginas se usen cómodamente en celular (desde 360px de ancho), tablet y escritorio,
@@ -95,14 +95,30 @@ quedaron resueltas en la Fase 0 con `<x-layout.document>` / `<x-layout.app>`.
 - Tests: 165 de 165 pasan, antes y después.
 - Pasar los colores a tokens (0.6) no cambió ningún píxel.
 
-### Fase 1 — Estructura (header, sidebar, contenido)
+### Fase 1 — Estructura (header, sidebar, contenido) ✅ 2026-12-26
 | # | Tarea                                                                                       | Archivos                     | Estado |
 |---|---------------------------------------------------------------------------------------------|------------------------------|:------:|
-| 1.1 | Botón ☰ en el header, visible solo bajo `lg`                                              | `layout/app-header`, `layout/header` | ⏳ |
-| 1.2 | Sidebar como panel deslizable (off-canvas) bajo `lg`, con fondo oscuro y cierre al tocar afuera o con Esc | `layout/sidebar`, `layout/app-sidebar` | ⏳ |
-| 1.3 | Menú desplegable superior (`app-nav`): oculto bajo `lg`; sus enlaces pasan al panel lateral | `layout/app-nav`             | ⏳ |
-| 1.4 | Botones de sesión (Dashboard / Salir / Iniciar sesión) compactos en celular                  | `layout/app-header`          | ⏳ |
-| 1.5 | `main`: padding 1rem en celular, 1.5rem en `md`, 2rem en `lg`                                | `layout/main`                | ⏳ |
+| 1.0 | Menú definido en un solo lugar: `config/navigation.php` + `Src\Shared\Infrastructure\Navigation\Menu` (antes copiado en `app-nav` y `app-sidebar`) | `config/`, `src/Shared/` | ✅ |
+| 1.1 | Botón ☰ en el header, visible solo bajo `lg`                                              | `layout/header`              | ✅ |
+| 1.2 | Sidebar como panel deslizable bajo `lg`, con fondo oscuro; cierra con ✕, tocando afuera, con Esc o al elegir un enlace; bloquea el scroll de fondo | `layout/sidebar`, `layout/app-sidebar`, `layout/app`, `resources/js/app.js` | ✅ |
+| 1.3 | Menú desplegable superior oculto bajo `lg`; el panel lateral muestra el menú completo (Inicio + todas las secciones) | `layout/app-nav`, `layout/app-sidebar` | ✅ |
+| 1.4 | Botones de sesión compactos: bajo 640px se oculta "Dashboard" (está en el menú, Reportes)  | `layout/app-header`          | ✅ |
+| 1.5 | `main`: padding 1.25rem/1rem en celular, 1.5rem en `md`, 2rem/1.5rem en `lg`; `min-width: 0` para que las tablas anchas hagan scroll dentro | `layout/main` | ✅ |
+| 1.6 | Estilos en línea del header, sidebar y main pasados a clases (`layout.css`, `navigation.css`); JS del menú movido a `app.js` con atributos `data-ff-*` | `resources/css/`, `resources/js/` | ✅ |
+
+**Resultado:**
+- Escritorio (1280px): las 19 páginas y los 8 estados interactivos quedaron **idénticos** a la Fase 0.
+- Tablet (768px): **ninguna** página tiene scroll horizontal (antes 7 lo tenían).
+- Celular (360px): 14 de 19 páginas entran sin scroll horizontal (antes ninguna página interna:
+  todas medían 768px o más). Las 5 que faltan se desbordan por **contenido** (tarjetas, grillas
+  de 2 columnas fijas, breadcrumb con nombres largos), que corresponde a las Fases 2 y 3:
+  `campaigns-index`, `campaigns-show`, `campaigns-edit`, `fund-raising-index`, `members-show`.
+- Menú móvil: 15 comprobaciones automáticas (abrir, cerrar de 4 formas, enlace activo, invitados
+  sin secciones privadas, bloqueo de scroll, paso a escritorio) sin errores de JavaScript.
+- Tests: 165/165.
+
+**Pendiente detectado para la Fase 3:** en escritorio la sidebar se encoge en páginas con
+contenido muy ancho (ej. `campaigns-show`); se dejó igual para no cambiar el escritorio en esta fase.
 
 ### Fase 2 — Componentes compartidos
 | # | Tarea                                                                         | Archivos                       | Estado |
