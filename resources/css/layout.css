@@ -250,6 +250,7 @@
             visibility: visible;
             transition: none;
             box-shadow: none;
+            flex-shrink: 0; /* no se aplasta con páginas de contenido ancho */
         }
         .ff-sidebar-desktop {
             display: flex;
@@ -257,7 +258,6 @@
         }
 
         .ff-main {
-            min-width: auto;
             padding: 2rem 1.5rem;
         }
     }

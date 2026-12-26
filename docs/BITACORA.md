@@ -9,6 +9,39 @@ ni datos personales.
 
 ---
 
+## 2026-12-26 — Vista de campaña responsive (adelantada de la Fase 3)
+
+Pedido: que en `Campaigns/show` se pueda **pagar cómodo desde el celular** y **ver el historial**.
+
+**Qué se hizo**
+- **Miembros:** tarjetas en celular (grilla de 2–3 en tablet) y tabla compacta desde 1200px.
+  Buscador sin tildes ("cedeno" encuentra "Cedeño"), filtros Todos / Con deuda / Al día, y los
+  que deben primero, de mayor a menor deuda. Botón "💵 Pagar" grande; "Devolver" y "Quitar" pasan
+  a un menú "⋯".
+- **Pago:** hoja inferior en celular. El monto se escribe con teclado numérico (acepta coma o
+  punto) o se elige con montos rápidos (Todo, 1 cuota, Solo la mora, $5, $10, $20). Antes de
+  confirmar muestra cómo se reparte (primero mora, después cuotas) y cuánto queda debiendo; el
+  botón dice el monto ("Registrar $2.50").
+- **Historial:** lista en vez de tabla, con el reparto mora/cuotas de cada pago (el repositorio
+  ahora devuelve `applied_to_penalties` / `applied_to_fees`) y un botón "Pagar" dentro.
+- **Quitado / simplificado:** indicadores repetidos (Recaudado, En caja y Devuelto aparecían 2–3
+  veces); quedan 4 arriba (Recaudado con meta, **Por cobrar** —nuevo—, En caja, Miembros), y
+  Apartado/Libre y Gastado/Devuelto en sus secciones. Los 3 botones de WhatsApp pasaron a un menú
+  "Compartir". En celular la ruta de navegación se reemplaza por "← Campañas".
+- Todo en español. Los nombres y notas se escapan antes de insertarse en el HTML (antes una nota
+  con `<` podía romper el historial). Todos los modales: hoja inferior en celular, se cierran
+  tocando afuera o con Esc.
+- **Layout general:** la sidebar de escritorio ya no se encoge y el contenido tiene `min-width: 0`
+  en todos los tamaños. Con eso, a 1024 y 1280px **ninguna página tiene scroll horizontal** (antes
+  Dashboard, Campañas, Recaudación y Reportes medían entre 1050 y 1485px); las tablas anchas hacen
+  scroll dentro de su recuadro.
+
+**Verificación**
+- `campaigns-show` sin scroll horizontal en 360, 768, 1024 y 1280px.
+- 20 comprobaciones automáticas en 390px, incluido un pago real de punta a punta (monto con coma,
+  monto rápido, reparto, deuda actualizada, historial, devolución, menús dentro de la pantalla).
+- Tests 165/165.
+
 ## 2026-12-26 — Responsive, Fase 1: estructura móvil
 
 **Qué se hizo**

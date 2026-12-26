@@ -117,8 +117,9 @@ quedaron resueltas en la Fase 0 con `<x-layout.document>` / `<x-layout.app>`.
   sin secciones privadas, bloqueo de scroll, paso a escritorio) sin errores de JavaScript.
 - Tests: 165/165.
 
-**Pendiente detectado para la Fase 3:** en escritorio la sidebar se encoge en páginas con
-contenido muy ancho (ej. `campaigns-show`); se dejó igual para no cambiar el escritorio en esta fase.
+**Pendiente detectado para la Fase 3:** en escritorio la sidebar se encogía en páginas con
+contenido muy ancho. ✅ Corregido el 2026-12-26 junto con la vista de campaña: la sidebar ya no se
+encoge y ninguna página tiene scroll horizontal a 1024/1280px.
 
 ### Fase 2 — Componentes compartidos
 | # | Tarea                                                                         | Archivos                       | Estado |
@@ -138,7 +139,7 @@ contenido muy ancho (ej. `campaigns-show`); se dejó igual para no cambiar el es
 | 1 | `Dashboard/transparency`                           | Pública; se comparte por WhatsApp                    | ⏳ |
 | 1 | `Dashboard/home`, `welcome`                        | Primera página que ve todo el mundo                  | ⏳ |
 | 1 | `Auth/login`                                       | Puerta de entrada                                    | ⏳ |
-| 2 | `Campaigns/show`                                   | La más usada y la más grande (~1.550 líneas): tarjetas, tablas de miembros, gastos, presupuestos, devoluciones, modales | ⏳ |
+| 2 | `Campaigns/show`                                   | La más usada y la más grande (~1.550 líneas): tarjetas, tablas de miembros, gastos, presupuestos, devoluciones, modales | ✅ 2026-12-26 (adelantada; ver bitácora) |
 | 2 | `Campaigns/index`, `create`, `edit`                | Gestión diaria                                       | ⏳ |
 | 3 | `Members/index`, `show`, `create`, `edit`          | Gestión de miembros                                  | ⏳ |
 | 3 | `FundRaising/index`, `show`, `create`, `edit`      | Proceso de cobros (tabla de vista previa ancha)      | ⏳ |

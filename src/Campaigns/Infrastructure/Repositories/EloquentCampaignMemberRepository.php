@@ -179,6 +179,11 @@ class EloquentCampaignMemberRepository implements CampaignMemberRepositoryInterf
         if (Schema::hasColumn('transactions', 'description')) {
             $cols[] = 't.description';
         }
+        // Cuánto de cada pago se fue a mora y cuánto a cuotas (se muestra en el historial)
+        if (Schema::hasColumn('transactions', 'applied_to_penalties')) {
+            $cols[] = 't.applied_to_penalties';
+            $cols[] = 't.applied_to_fees';
+        }
 
         $rows = $query->select($cols)
             ->get()
