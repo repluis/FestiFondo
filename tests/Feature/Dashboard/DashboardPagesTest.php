@@ -28,14 +28,39 @@ class DashboardPagesTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_guest_sees_public_landing_without_data(): void
+    public function test_guest_sees_public_dashboard_with_real_data(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Bienvenido a')
-            ->assertSee('Iniciar sesión')
-            ->assertDontSee('Total recaudado')
-            ->assertDontSee('Quienes más deben');
+            ->assertSee('Total recaudado')
+            ->assertSee('Quienes más han pagado')
+            ->assertSee('Quienes más deben')
+            ->assertSee('Todas las campañas')
+            ->assertDontSee('Reporte de transacciones');
+    }
+
+    public function test_guest_can_view_public_campaign_dashboard_by_slug(): void
+    {
+        $campaign = DB::table('fund_raisings')->where('status', true)->first(['oid', 'name']);
+        $slug     = \Illuminate\Support\Str::slug(str_replace('_', '-', (string) $campaign->name));
+
+        $collected = (float) DB::table('transactions')
+            ->where('campaign_oid', $campaign->oid)
+            ->where('transaction_type', 'income')
+            ->where('status', true)
+            ->sum('amount');
+
+        $this->get(route('dashboard.campaign', $slug))
+            ->assertOk()
+            ->assertSee(ucfirst(str_replace('_', ' ', (string) $campaign->name)))
+            ->assertSee('$'.number_format($collected, 2))
+            ->assertSee('Copiar enlace de esta campaña')
+            ->assertDontSee('Financiero');
+    }
+
+    public function test_unknown_public_campaign_dashboard_returns_404(): void
+    {
+        $this->get('/campana/campana-que-no-existe')->assertNotFound();
     }
 
     public function test_guest_cannot_open_dashboard(): void

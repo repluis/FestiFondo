@@ -12,14 +12,28 @@ class DashboardController extends Controller
 {
     public function __construct(private DashboardService $service) {}
 
-    /** Inicio: portada pública para invitados, resumen con datos reales para usuarios. */
+    /** Inicio: dashboard público para invitados, resumen con datos reales para usuarios. */
     public function home(): View
     {
         if (!Auth::check()) {
-            return view('welcome');
+            return view('Dashboard.index', array_merge($this->service->dashboard(), [
+                'isPublicDashboard' => true,
+            ]));
         }
 
         return view('Dashboard.home', $this->service->home());
+    }
+
+    /** Dashboard público filtrado por campaña (ej. /campana/recaudacion-navidad-2027). */
+    public function campaign(string $campaign): View
+    {
+        $data = $this->service->dashboard($campaign);
+
+        abort_if($data === null, 404);
+
+        return view('Dashboard.index', array_merge($data, [
+            'isPublicDashboard' => true,
+        ]));
     }
 
     /** Transparencia financiera pública de una campaña (nombres y total pagado sin mora). */
@@ -35,6 +49,8 @@ class DashboardController extends Controller
     /** Dashboard: gráficas y tablas completas (solo usuarios con sesión). */
     public function index(): View
     {
-        return view('Dashboard.index', $this->service->dashboard());
+        return view('Dashboard.index', array_merge($this->service->dashboard(), [
+            'isPublicDashboard' => false,
+        ]));
     }
 }

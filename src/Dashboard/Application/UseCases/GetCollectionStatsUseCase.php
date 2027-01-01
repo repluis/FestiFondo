@@ -22,9 +22,9 @@ class GetCollectionStatsUseCase
      *   best_month: ?array
      * }
      */
-    public function execute(int $months = 12): array
+    public function execute(int $months = 12, ?int $campaignOid = null): array
     {
-        $payments = $this->repository->getValidPayments();
+        $payments = $this->repository->getValidPayments($campaignOid);
 
         // Últimos N meses hasta el mes actual, aunque no tengan pagos
         $monthly = [];

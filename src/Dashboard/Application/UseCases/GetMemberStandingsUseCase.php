@@ -20,9 +20,9 @@ class GetMemberStandingsUseCase
      *   up_to_date: MemberStanding[], with_debt: MemberStanding[]
      * }
      */
-    public function execute(): array
+    public function execute(?int $campaignOid = null): array
     {
-        $all = $this->repository->getMemberStandings();
+        $all = $this->repository->getMemberStandings($campaignOid);
 
         $byPaidDesc = $all;
         usort($byPaidDesc, fn (MemberStanding $a, MemberStanding $b) => [$b->totalPaid, $a->name] <=> [$a->totalPaid, $b->name]);

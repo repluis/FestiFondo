@@ -1,8 +1,34 @@
+@php
+    $selectedCampaign = $selectedCampaign ?? null;
+    $campaignLabel    = $selectedCampaign ? ucfirst(str_replace('_', ' ', $selectedCampaign['name'])) : null;
+    $allUrl           = auth()->check() && !($isPublicDashboard ?? false) ? route('dashboard') : route('home');
+@endphp
 <x-layout.app>
-    <x-slot:title>Dashboard — FestiFondo</x-slot:title>
+    <x-slot:title>{{ $campaignLabel ? $campaignLabel.' — Dashboard' : 'Dashboard' }} — FestiFondo</x-slot:title>
     <x-slot:head>
     <x-dash.styles />
     <style>
+        /* Selector de campaña */
+        .camp-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: .75rem 1rem; padding: .85rem 1.1rem; margin-bottom: 1.25rem;
+            background: var(--color-bg-surface); border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+        .camp-bar-left { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .85rem; flex: 1 1 260px; min-width: 0; }
+        .camp-bar-label { font-size: .78rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+        .camp-bar-select {
+            background: var(--color-bg-elevated); border: 1px solid var(--color-border-subtle);
+            border-radius: var(--radius-md); color: var(--color-text-primary);
+            padding: .5rem .85rem; font-size: .875rem; min-width: 220px; flex: 1 1 220px; max-width: 360px;
+            cursor: pointer; outline: none;
+        }
+        .camp-bar-select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); }
+        @media (max-width: 639px) {
+            .camp-bar-select { width: 100%; min-width: 0; max-width: 100%; min-height: 42px; font-size: 1rem; }
+            .camp-bar .dash-link { width: 100%; }
+        }
+
         /* Barras mensuales apiladas */
         .chart-bars { display: flex; align-items: flex-end; gap: .5rem; height: 220px; padding-top: 1.5rem; }
         .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 0; }
@@ -28,15 +54,58 @@
     </style>
     </x-slot:head>
 
-        <x-ui.breadcrumb :items="[['label' => 'Inicio', 'url' => '/'], ['label' => 'Dashboard']]" />
+        @if($campaignLabel)
+            <x-ui.breadcrumb :items="[['label' => 'Inicio', 'url' => $allUrl], ['label' => $campaignLabel]]" />
+        @else
+            <x-ui.breadcrumb :items="[['label' => 'Inicio', 'url' => '/'], ['label' => 'Dashboard']]" />
+        @endif
 
         <div class="dash-head">
             <div>
-                <h1 class="dash-title">📊 Dashboard</h1>
-                <p class="dash-subtitle">Estado de pagos, deudas y recaudación al {{ now()->format('d/m/Y') }}</p>
+                <h1 class="dash-title">📊 {{ $campaignLabel ?? 'Dashboard' }}</h1>
+                <p class="dash-subtitle">
+                    @if($campaignLabel)
+                        Estado de pagos, deudas y recaudación de esta campaña al {{ now()->format('d/m/Y') }}
+                    @else
+                        Estado de pagos, deudas y recaudación al {{ now()->format('d/m/Y') }}
+                    @endif
+                </p>
             </div>
-            <a href="{{ route('reports.transactions') }}" class="dash-link">📋 Reporte de transacciones</a>
+            @auth
+                <a href="{{ route('reports.transactions') }}" class="dash-link">📋 Reporte de transacciones</a>
+            @endauth
         </div>
+
+        {{-- ── Selector de campaña ─────────────────────────────────────── --}}
+        @if(!empty($campaigns))
+            <div class="camp-bar">
+                <div class="camp-bar-left">
+                    <label for="campaign-switcher" class="camp-bar-label">📣 Campaña</label>
+                    <select id="campaign-switcher" class="camp-bar-select" onchange="if(this.value) window.location.href = this.value;">
+                        <option value="{{ $allUrl }}" {{ $selectedCampaign === null ? 'selected' : '' }}>
+                            Todas las campañas
+                        </option>
+                        @foreach($campaigns as $camp)
+                            @php
+                                $campSlug = \Illuminate\Support\Str::slug(str_replace('_', '-', $camp->name));
+                                $campUrl  = route('dashboard.campaign', $campSlug);
+                                $isSel    = $selectedCampaign !== null && $selectedCampaign['uuid'] === $camp->uuid;
+                            @endphp
+                            <option value="{{ $campUrl }}" {{ $isSel ? 'selected' : '' }}>
+                                {{ ucfirst(str_replace('_', ' ', $camp->name)) }} ({{ $camp->membersCount }} miembros)
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                @if($selectedCampaign)
+                    <button type="button" class="dash-link primary" style="cursor:pointer;font-family:inherit;"
+                            onclick="copyCampaignLink(this)"
+                            data-url="{{ route('dashboard.campaign', $selectedCampaign['slug']) }}">
+                        🔗 Copiar enlace de esta campaña
+                    </button>
+                @endif
+            </div>
+        @endif
 
         @php
             $money = fn ($v) => '$'.number_format($v, 2);
@@ -220,4 +289,24 @@
             </div>
         </x-ui.card>
 
+    <x-slot:after>
+    <script>
+        async function copyCampaignLink(btn) {
+            const url = btn.dataset.url;
+            const original = btn.textContent;
+            try {
+                await navigator.clipboard.writeText(url);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            btn.textContent = '✓ Enlace copiado';
+            setTimeout(() => { btn.textContent = original; }, 2000);
+        }
+    </script>
+    </x-slot:after>
 </x-layout.app>

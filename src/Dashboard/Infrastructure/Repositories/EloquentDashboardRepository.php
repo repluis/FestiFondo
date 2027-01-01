@@ -3,6 +3,7 @@
 namespace Src\Dashboard\Infrastructure\Repositories;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Src\Dashboard\Domain\Entities\CampaignProgress;
 use Src\Dashboard\Domain\Entities\MemberStanding;
 use Src\Dashboard\Domain\Repositories\DashboardRepositoryInterface;
@@ -11,11 +12,12 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 {
     private const OPEN_STATUSES = ['pending', 'partial'];
 
-    public function getMemberStandings(): array
+    public function getMemberStandings(?int $campaignOid = null): array
     {
         $paid = DB::table('transactions')
             ->where('transaction_type', 'income')
             ->where('status', true)
+            ->when($campaignOid !== null, fn ($q) => $q->where('campaign_oid', $campaignOid))
             ->groupBy('member_oid')
             ->select([
                 'member_oid',
@@ -26,19 +28,31 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
 
         $fees = DB::table('monthly_fees')
             ->whereIn('fee_status', self::OPEN_STATUSES)
+            ->when($campaignOid !== null, fn ($q) => $q->where('campaign_oid', $campaignOid))
             ->groupBy('member_oid')
             ->select(['member_oid', DB::raw('SUM(balance) as due'), DB::raw('COUNT(*) as months')]);
 
         $penalties = DB::table('penalties')
             ->whereIn('penalty_status', self::OPEN_STATUSES)
+            ->when($campaignOid !== null, fn ($q) => $q->where('campaign_oid', $campaignOid))
             ->groupBy('member_oid')
             ->select(['member_oid', DB::raw('SUM(balance) as due')]);
 
-        return DB::table('members as m')
+        $query = DB::table('members as m')
             ->leftJoinSub($paid, 'tp', 'tp.member_oid', '=', 'm.oid')
             ->leftJoinSub($fees, 'f', 'f.member_oid', '=', 'm.oid')
             ->leftJoinSub($penalties, 'p', 'p.member_oid', '=', 'm.oid')
-            ->where('m.status', true)
+            ->where('m.status', true);
+
+        if ($campaignOid !== null) {
+            $query->join('campaign_members as cm', function ($join) use ($campaignOid) {
+                $join->on('cm.member_oid', '=', 'm.oid')
+                    ->where('cm.campaign_oid', '=', $campaignOid)
+                    ->where('cm.status', '=', true);
+            });
+        }
+
+        return $query
             ->orderBy('m.first_name')
             ->select([
                 'm.oid', 'm.first_name', 'm.last_name',
@@ -90,11 +104,12 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
             ->all();
     }
 
-    public function getValidPayments(): array
+    public function getValidPayments(?int $campaignOid = null): array
     {
         return DB::table('transactions')
             ->where('transaction_type', 'income')
             ->where('status', true)
+            ->when($campaignOid !== null, fn ($q) => $q->where('campaign_oid', $campaignOid))
             ->orderBy('transaction_date')
             ->get(['transaction_date', 'amount', 'applied_to_fees', 'applied_to_penalties'])
             ->map(fn ($t) => [
@@ -104,6 +119,39 @@ class EloquentDashboardRepository implements DashboardRepositoryInterface
                 'to_penalties' => (float) ($t->applied_to_penalties ?? 0),
             ])
             ->all();
+    }
+
+    public function findCampaignBySlug(string $identifier): ?array
+    {
+        $needle = Str::lower(trim($identifier));
+        if ($needle === '') {
+            return null;
+        }
+
+        $needleSlug = Str::slug(str_replace('_', '-', $needle));
+
+        $campaigns = DB::table('fund_raisings')
+            ->where('status', true)
+            ->orderByDesc('start_date')
+            ->get(['oid', 'uuid', 'name']);
+
+        foreach ($campaigns as $c) {
+            $slug = Str::slug(str_replace('_', '-', (string) $c->name));
+            if (
+                Str::lower((string) $c->uuid) === $needle
+                || Str::lower((string) $c->name) === $needle
+                || $slug === $needleSlug
+            ) {
+                return [
+                    'oid'  => (int) $c->oid,
+                    'uuid' => (string) $c->uuid,
+                    'name' => (string) $c->name,
+                    'slug' => $slug,
+                ];
+            }
+        }
+
+        return null;
     }
 
     public function getCampaignTransparency(string $campaignUuid): ?array

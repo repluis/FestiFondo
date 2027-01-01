@@ -7,18 +7,25 @@ use Src\Dashboard\Domain\Entities\MemberStanding;
 
 interface DashboardRepositoryInterface
 {
-    /** @return MemberStanding[] Miembros activos con lo pagado y lo adeudado */
-    public function getMemberStandings(): array;
+    /** @return MemberStanding[] Miembros activos con lo pagado y lo adeudado (opcionalmente filtrado por campaña) */
+    public function getMemberStandings(?int $campaignOid = null): array;
 
     /** @return CampaignProgress[] Campañas activas (status = true) */
     public function getCampaignsProgress(): array;
 
     /**
-     * Pagos válidos (ingresos no anulados) para estadísticas.
+     * Pagos válidos (ingresos no anulados) para estadísticas (opcionalmente filtrado por campaña).
      *
      * @return array<int, array{date: string, amount: float, to_fees: float, to_penalties: float}>
      */
-    public function getValidPayments(): array;
+    public function getValidPayments(?int $campaignOid = null): array;
+
+    /**
+     * Busca una campaña activa por slug, nombre o UUID.
+     *
+     * @return array{oid: int, uuid: string, name: string, slug: string}|null
+     */
+    public function findCampaignBySlug(string $identifier): ?array;
 
     /**
      * Últimos pagos registrados.

@@ -8,20 +8,22 @@ use Src\Dashboard\Application\UseCases\GetCollectionStatsUseCase;
 use Src\Dashboard\Application\UseCases\GetMemberStandingsUseCase;
 use Src\Dashboard\Application\UseCases\GetRecentPaymentsUseCase;
 use Src\Dashboard\Domain\Entities\MemberStanding;
+use Src\Dashboard\Domain\Repositories\DashboardRepositoryInterface;
 
 /**
- * Datos para las dos vistas privadas:
- *   - Inicio:    resumen rápido (campañas, indicadores, top 5, últimos pagos)
- *   - Dashboard: análisis completo (gráficas y tablas de todos los miembros)
+ * Datos para las vistas de Inicio y Dashboard:
+ *   - Inicio (con sesión): resumen rápido (campañas, indicadores, top 5, últimos pagos)
+ *   - Dashboard (público en / o /campana/{slug}, y privado en /dashboard): análisis completo
  */
 class DashboardService
 {
     public function __construct(
-        private GetMemberStandingsUseCase   $standings,
-        private GetCollectionStatsUseCase   $collection,
-        private GetCampaignsProgressUseCase $campaigns,
-        private GetRecentPaymentsUseCase    $recentPayments,
+        private GetMemberStandingsUseCase      $standings,
+        private GetCollectionStatsUseCase      $collection,
+        private GetCampaignsProgressUseCase    $campaigns,
+        private GetRecentPaymentsUseCase       $recentPayments,
         private GetCampaignTransparencyUseCase $transparency,
+        private DashboardRepositoryInterface   $repository,
     ) {}
 
     public function transparency(string $campaignUuid): ?array
@@ -52,16 +54,28 @@ class DashboardService
         ];
     }
 
-    public function dashboard(): array
+    public function dashboard(?string $campaignSlug = null): ?array
     {
-        $standings  = $this->standings->execute();
-        $collection = $this->collection->execute();
+        $selectedCampaign = null;
+        $campaignOid      = null;
+
+        if ($campaignSlug !== null && $campaignSlug !== '') {
+            $selectedCampaign = $this->repository->findCampaignBySlug($campaignSlug);
+            if ($selectedCampaign === null) {
+                return null;
+            }
+            $campaignOid = $selectedCampaign['oid'];
+        }
+
+        $standings  = $this->standings->execute($campaignOid);
+        $collection = $this->collection->execute(12, $campaignOid);
 
         return [
-            'kpis'            => $this->kpis($standings, $collection),
-            'collection'      => $collection,
-            'standings'       => $standings,
-            'campaigns'       => $this->campaigns->execute(),
+            'kpis'             => $this->kpis($standings, $collection),
+            'collection'       => $collection,
+            'standings'        => $standings,
+            'campaigns'        => $this->campaigns->execute(),
+            'selectedCampaign' => $selectedCampaign,
         ];
     }
 

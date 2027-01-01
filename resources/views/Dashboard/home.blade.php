@@ -93,6 +93,7 @@
                             </button>
                         @endif
                         <a href="{{ route('transparency', $c->uuid) }}" target="_blank" class="dash-link">Ver página pública ↗</a>
+                        <a href="{{ route('dashboard.campaign', \Illuminate\Support\Str::slug(str_replace('_', '-', $c->name))) }}" class="dash-link">📊 Dashboard público</a>
                     </div>
                 </div>
             @empty
