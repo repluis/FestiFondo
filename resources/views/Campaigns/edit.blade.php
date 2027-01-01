@@ -48,8 +48,11 @@
                 <span class="field-error" id="err-name"></span>
             </div>
             <div class="form-group ff-form-full">
-                <label>Description</label>
-                <textarea class="form-control" id="f_desc" rows="3">{{ $campaign['description'] }}</textarea>
+                <label>Descripción / Plan de campaña</label>
+                <textarea class="form-control" id="f_desc" rows="5" placeholder="Describe qué se va a realizar, en qué se gastará el dinero y cómo se va a recaudar…">{{ $campaign['description'] }}</textarea>
+                <small style="color:var(--color-text-muted);font-size:.75rem;display:block;margin-top:.2rem;">
+                    Se muestra en la vista de la campaña con un botón para copiar y compartir por WhatsApp.
+                </small>
             </div>
             <div class="form-group">
                 <label>Meta (USD) <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>

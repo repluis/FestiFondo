@@ -166,8 +166,8 @@
                 <span class="field-error" id="err-name"></span>
             </div>
             <div class="form-group ff-form-full">
-                <label>Description</label>
-                <textarea class="form-control" id="c_desc" rows="2" placeholder="What is this campaign for?"></textarea>
+                <label>Descripción / Plan de campaña</label>
+                <textarea class="form-control" id="c_desc" rows="3" placeholder="Qué se va a realizar, en qué se gastará y cómo se recaudará…"></textarea>
             </div>
             <div class="form-group">
                 <label>Meta (USD) <span style="color:var(--color-text-muted);font-weight:400;">— opcional</span></label>

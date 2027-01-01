@@ -101,6 +101,7 @@
         .menu-list button small{color:var(--color-text-muted);font-size:.75rem;}
         .menu-list button.danger{color:var(--color-error);}
         .camp-actions .menu-list{left:0;right:auto;}   /* en celular las acciones quedan a la izquierda */
+        .desc-box{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:1rem;color:var(--color-text-primary);font-size:.9rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow-y:auto;}
 
         /* ── Indicadores ────────────────────────────────────────────────── */
         .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:1.25rem;}
@@ -312,6 +313,7 @@
             @if($campaign['campaign_status'] === 'draft')
                 <button class="btn btn-success" id="btn-activate" onclick="activateCampaign()">▶ Activar campaña</button>
             @endif
+            <button type="button" class="btn btn-ghost" onclick="openDescriptionModal()">📋 Plan y recaudación</button>
             <a href="{{ route('campaigns.edit', $campaign['uuid']) }}" class="btn btn-ghost">✏️ Editar</a>
             <details class="menu">
                 <summary class="btn btn-wa" title="Copiar un resumen para pegarlo en WhatsApp">
@@ -888,6 +890,43 @@
     </div>
 </div>
 
+{{-- Plan / Descripción de la campaña --}}
+@php $campaignDescription = trim((string) ($campaign['description'] ?? '')); @endphp
+<div class="modal-overlay" id="modal-description">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="desc-modal-title">
+        <div class="modal-head">
+            <div>
+                <h3 id="desc-modal-title">📋 Plan y recaudación</h3>
+                <div class="c-muted" style="font-size:.82rem;margin-top:.15rem;">{{ $campaign['name'] }}</div>
+            </div>
+            <button class="modal-x" onclick="closeModal('modal-description')" aria-label="Cerrar">&times;</button>
+        </div>
+
+        @if($campaignDescription !== '')
+            <div class="desc-box" id="campaign-description-text">{{ $campaignDescription }}</div>
+            <p class="note" style="margin-top:.75rem;">Se copiará con el título de la campaña listo para pegar en WhatsApp.</p>
+        @else
+            <div class="empty" style="padding:1.5rem 1rem;">
+                Todavía no hay descripción registrada para esta campaña.<br>
+                Edita la campaña para detallar qué se va a realizar, en qué se gastará el dinero y cómo se recaudará.
+            </div>
+        @endif
+
+        <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-description')">Cerrar</button>
+            <a href="{{ route('campaigns.edit', $campaign['uuid']) }}" class="btn btn-ghost">✏️ Editar</a>
+            @if($campaignDescription !== '')
+                <button type="button" class="btn btn-wa" onclick="copyDescriptionWhatsApp()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                    Copiar para WhatsApp
+                </button>
+            @endif
+        </div>
+    </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1325,9 +1364,42 @@ async function submitRemove() {
 
 // ── Compartir por WhatsApp ────────────────────────────────────────────────────
 function copyText(text, okMsg) {
-    navigator.clipboard.writeText(text)
-        .then(() => showToast(okMsg + ' Pégalo en WhatsApp.', 'success'))
-        .catch(() => showToast('No se pudo copiar al portapapeles.', 'error'));
+    const done = () => showToast(okMsg + ' Pégalo en WhatsApp.', 'success');
+    const fallback = () => {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            done();
+        } catch {
+            showToast('No se pudo copiar al portapapeles.', 'error');
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+        fallback();
+    }
+}
+
+function openDescriptionModal() {
+    openModal('modal-description');
+}
+
+function copyDescriptionWhatsApp() {
+    const desc = (CAMP_PAYLOAD.description || '').trim();
+    if (!desc) {
+        showToast('Esta campaña no tiene descripción.', 'error');
+        return;
+    }
+    const text = `📣 *${CAMP_NAME}*\n\n${desc}`;
+    copyText(text, '✓ Plan copiado.');
+    closeModal('modal-description');
 }
 
 function copyWhatsApp(withPenalty) {
