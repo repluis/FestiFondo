@@ -42,6 +42,11 @@
         .link:hover { text-decoration: underline; }
 
         .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); display: inline-block; }
+
+        @media (max-width: 639px) {
+            .input-field { min-height: 44px; font-size: 1rem; }
+            .btn-primary { min-height: 44px; }
+        }
     </style>
     </x-slot:head>
 
@@ -61,7 +66,7 @@
         </div>
 
         {{-- Card --}}
-        <div class="card p-8">
+        <div class="card p-6 sm:p-8">
 
             <h1 class="text-xl font-semibold mb-1" style="color: var(--color-text-primary);">
                 Crear cuenta

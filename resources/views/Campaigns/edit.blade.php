@@ -17,6 +17,11 @@
         .btn-primary{background:var(--color-primary);color:var(--color-text-on-color);} .btn-primary:hover{background:var(--color-primary-hover);}
         .btn-ghost{background:transparent;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);} .btn-ghost:hover{background:var(--color-bg-elevated);}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
+        @media (max-width:639px){
+            .card{padding:1.25rem;}
+            .btn{min-height:42px;}
+            .form-control{min-height:42px;font-size:1rem;}
+        }
     </style>
     </x-slot:head>
 
@@ -29,20 +34,20 @@
     ]" />
 
     <div style="margin:1.5rem 0;">
-        <h1 style="font-size:1.5rem;font-weight:700;">Edit: {{ $campaign['name'] }}</h1>
+        <h1 style="font-size:1.5rem;font-weight:700;overflow-wrap:anywhere;">Edit: {{ $campaign['name'] }}</h1>
     </div>
 
     <div class="card">
         <div id="form-err" class="alert alert-error" style="display:none;"></div>
         <div id="form-ok"  class="alert alert-success" style="display:none;"></div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-            <div class="form-group" style="grid-column:1/-1;">
+        <div class="ff-form-grid">
+            <div class="form-group ff-form-full">
                 <label>Campaign Name <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="f_name" value="{{ $campaign['name'] }}">
                 <span class="field-error" id="err-name"></span>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group ff-form-full">
                 <label>Description</label>
                 <textarea class="form-control" id="f_desc" rows="3">{{ $campaign['description'] }}</textarea>
             </div>
@@ -63,7 +68,7 @@
                 <span class="field-error" id="err-daily_penalty_rate"></span>
                 <small style="color:var(--color-text-muted);font-size:.75rem;">USD por día de atraso.</small>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group ff-form-full">
                 <label>Día de cobro mensual <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="f_due_day" type="number" min="1" max="28" step="1"
                        value="{{ $campaign['due_day'] ?? 15 }}" style="max-width:120px;">
@@ -92,7 +97,7 @@
             </div>
         </div>
 
-        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem;">
+        <div class="ff-btn-group" style="justify-content:flex-end;margin-top:1.25rem;">
             <a href="{{ route('campaigns.show', $campaign['uuid']) }}" class="btn btn-ghost">Cancel</a>
             <button class="btn btn-primary" id="btn-save" onclick="submitUpdate()">Save Changes</button>
         </div>

@@ -1,4 +1,4 @@
-<x-layout.document class="min-h-screen flex items-center justify-center px-4">
+<x-layout.document class="min-h-screen flex items-center justify-center px-4 py-8">
     <x-slot:title>Iniciar sesión — FestiFondo</x-slot:title>
     <x-slot:head>
     <style>
@@ -56,6 +56,11 @@
             background: var(--color-primary);
             display: inline-block;
         }
+
+        @media (max-width: 639px) {
+            .input-field { min-height: 44px; font-size: 1rem; }
+            .btn-primary { min-height: 44px; }
+        }
     </style>
     </x-slot:head>
 
@@ -75,7 +80,7 @@
         </div>
 
         {{-- Card --}}
-        <div class="card p-8">
+        <div class="card p-6 sm:p-8">
 
             <h1 class="text-xl font-semibold mb-1" style="color: var(--color-text-primary);">
                 Bienvenido de vuelta

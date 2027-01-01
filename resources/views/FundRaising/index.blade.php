@@ -9,16 +9,17 @@
             background:linear-gradient(90deg,var(--color-primary),var(--color-accent));}
         /* Modal */
         .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);
-            z-index:1000;align-items:center;justify-content:center;}
+            z-index:1000;align-items:flex-end;justify-content:center;padding:0;}
         .modal-overlay.open{display:flex;}
         .modal-box{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);
-            border-radius:var(--radius-xl);padding:1.5rem;width:100%;max-width:520px;
+            border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem;width:100%;max-width:100%;
+            max-height:92dvh;overflow-y:auto;
             box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:1rem;}
-        .modal-box.sm{max-width:380px;}
-        .modal-header{display:flex;align-items:center;justify-content:space-between;}
+        .modal-box.sm{max-width:100%;}
+        .modal-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
         .modal-title{font-size:1rem;font-weight:700;}
-        .modal-close{background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.25rem;line-height:1;}
-        .modal-footer{display:flex;justify-content:flex-end;gap:.75rem;padding-top:.75rem;
+        .modal-close{background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:1.25rem;line-height:1;min-width:40px;min-height:40px;}
+        .modal-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.75rem;padding-top:.75rem;
             border-top:1px solid var(--color-border);}
         /* Card */
         .card{background:var(--color-bg-elevated);border:1px solid var(--color-border);
@@ -58,9 +59,25 @@
         .form-label{display:block;font-size:.875rem;font-weight:500;
             color:var(--color-text-secondary);margin-bottom:.35rem;}
         /* Toast */
-        .toast{position:fixed;top:1.25rem;right:1.25rem;z-index:9999;padding:.75rem 1.25rem;
+        .toast{position:fixed;top:1rem;left:1rem;right:1rem;z-index:9999;padding:.75rem 1.25rem;
             border-radius:var(--radius-md);font-size:.875rem;font-weight:500;
             box-shadow:var(--shadow-lg);display:none;}
+        .fr-filters{display:flex;flex-wrap:wrap;gap:.75rem;width:100%;}
+        .fr-filters .form-input,.fr-filters .form-select{flex:1 1 150px;min-width:0;}
+        @media (max-width:639px){
+            .btn{min-height:40px;}
+            .form-input,.form-select,.form-textarea{min-height:42px;font-size:1rem;}
+        }
+        @media (min-width:640px){
+            .modal-overlay{align-items:center;padding:1rem;}
+            .modal-box{border-radius:var(--radius-xl);padding:1.5rem;max-width:520px;max-height:90vh;}
+            .modal-box.sm{max-width:380px;}
+            .modal-close{min-width:0;min-height:0;}
+            .toast{top:1.25rem;left:auto;right:1.25rem;}
+            .fr-filters{width:auto;}
+            .fr-filters .form-input{flex:0 1 220px;max-width:220px;}
+            .fr-filters .form-select{flex:0 1 150px;max-width:150px;}
+        }
     </style>
     </x-slot:head>
 
@@ -71,14 +88,14 @@
         ]" />
 
         {{-- Page title --}}
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;">
-            <div>
+        <div class="ff-page-head" style="margin-top:1.5rem;">
+            <div class="ff-page-head-main">
                 <h1 style="font-size:1.5rem;font-weight:700;">Fund Raising</h1>
                 <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;">
                     Manage campaigns, member charges and late fees
                 </p>
             </div>
-            <div style="display:flex;gap:.75rem;">
+            <div class="ff-page-head-actions">
                 <a href="{{ route('campaigns.index') }}" class="btn btn-ghost">Campaigns →</a>
             </div>
         </div>
@@ -99,7 +116,7 @@
             $totalFeesPending      = array_sum(array_column($membersWithBalance, 'fees_balance'));
             $totalPenaltiesPending = array_sum(array_column($membersWithBalance, 'penalties_balance'));
         @endphp
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+        <div class="ff-grid-cards--3" style="margin-bottom:1.5rem;">
             <div class="card">
                 <p style="font-size:.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;">Active Members</p>
                 <p style="font-size:1.75rem;font-weight:700;margin-top:.25rem;">{{ $totalActiveMembers }}</p>
@@ -128,17 +145,17 @@
         <div class="card" style="margin-bottom:1.5rem;overflow:hidden;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap;">
                 <p class="card-title" style="margin-bottom:0;">Member Balances</p>
-                <div style="display:flex;gap:.75rem;">
+                <div class="fr-filters">
                     <input class="form-input" id="search_members" placeholder="Search CI or name…"
-                           style="max-width:220px;" oninput="filterMembers()" />
-                    <select class="form-select" id="filter_debt" style="max-width:150px;" onchange="filterMembers()">
+                           oninput="filterMembers()" />
+                    <select class="form-select" id="filter_debt" onchange="filterMembers()">
                         <option value="all">All</option>
                         <option value="debt">With balance</option>
                         <option value="ok">Up to date</option>
                     </select>
                 </div>
             </div>
-            <div style="overflow-x:auto;">
+            <div class="ff-table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -288,7 +305,7 @@
                 </div>
             </div>
             {{-- Payment form --}}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="ff-form-grid">
                 <div>
                     <label class="form-label">
                         Amount (USD) <span style="color:var(--color-error);">*</span>
@@ -303,7 +320,7 @@
                     <input id="pay_date" class="form-input" type="date"
                            value="{{ \Carbon\Carbon::today()->toDateString() }}" />
                 </div>
-                <div style="grid-column:1/-1;">
+                <div class="ff-form-full">
                     <label class="form-label">Notes</label>
                     <textarea id="pay_notes" class="form-textarea" rows="2"
                               placeholder="Optional payment notes…"></textarea>

@@ -70,6 +70,14 @@
 
         .amount-income  { color: var(--color-success); font-weight: 600; }
         .amount-expense { color: var(--color-error);   font-weight: 600; }
+        .filter-actions { display: flex; gap: .5rem; align-items: flex-end; flex-wrap: wrap; }
+        @media (max-width: 639px) {
+            .filter-bar { padding: .85rem 1rem; }
+            .filter-group { flex: 1 1 100%; width: 100%; }
+            .filter-select, .filter-input { width: 100%; min-width: 0 !important; min-height: 42px; font-size: 1rem; }
+            .filter-actions { width: 100%; }
+            .btn-filter, .btn-clear { flex: 1; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
+        }
     </style>
     </x-slot:head>
 
@@ -99,7 +107,7 @@
             $netBalance   = $totalIncome - $totalExpense;
             $totalCount   = count($transactions ?? []);
         @endphp
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem;">
+        <div class="ff-grid-cards" style="margin-bottom:1.5rem;">
             <x-ui.card>
                 <p style="font-size:.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;">Total registros</p>
                 <p style="font-size:1.75rem;font-weight:700;margin-top:.25rem;">{{ $totalCount }}</p>
@@ -176,7 +184,7 @@
                            value="{{ $filters['date_to'] ?? '' }}">
                 </div>
 
-                <div style="display:flex; gap:.5rem; align-items:flex-end;">
+                <div class="filter-actions">
                     <button type="submit" class="btn-filter">Filtrar</button>
                     <a href="{{ route('reports.transactions') }}" class="btn-clear">Limpiar</a>
                 </div>
@@ -186,7 +194,6 @@
 
         {{-- ── Table ───────────────────────────────────────────────────────────── --}}
         <x-ui.card title="Transacciones">
-            <div style="overflow-x:auto;">
             <x-ui.table :headers="['Fecha', 'Tipo', 'Miembro', 'Campaña', 'Monto', 'A mora', 'A cuotas', 'Mora ant.', 'Mora nueva', 'Cuotas ant.', 'Cuotas nueva', 'Total pag. ant.', 'Total pag. actual', 'Descripción', 'Estado']">
                 @forelse($transactions ?? [] as $tx)
                 <tr style="border-bottom:1px solid var(--color-border); transition:background .1s;"
@@ -277,7 +284,6 @@
                 </tr>
                 @endforelse
             </x-ui.table>
-            </div>
         </x-ui.card>
 
 </x-layout.app>

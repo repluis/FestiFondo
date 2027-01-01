@@ -43,7 +43,8 @@
         .btn-ghost:hover { color: var(--color-text-primary); border-color: var(--color-text-secondary); }
         .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+        .grid-2 > * { min-width: 0; }
 
         .member-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .5rem; }
         .member-item {
@@ -161,6 +162,11 @@
         }
 
         @media (max-width: 640px) {
+            .filter-bar { padding: .85rem 1rem; }
+            .filter-group { width: 100%; }
+            .filter-select { width: 100%; min-width: 0; min-height: 42px; font-size: 1rem; }
+            .exclusion-form .filter-group { flex: 1 1 100%; }
+            .btn-primary, .btn-ghost { min-height: 40px; }
             .draw-name { font-size: 20px; }
             .result-row, .result-row.admin, .result-row.guest { grid-template-columns: 1fr; gap: .4rem; }
             .result-actions { justify-content: flex-start; }

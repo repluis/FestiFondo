@@ -36,11 +36,18 @@
         .bar { height: 5px; border-radius: 99px; background: var(--color-bg-overlay); margin-top: .4rem; overflow: hidden; }
         .bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--color-primary), var(--color-success)); }
         .total {
-            display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.1rem;
+            display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: 1rem 1.1rem;
             background: var(--color-bg-elevated); border-top: 1px solid var(--color-border-subtle); font-weight: 600;
         }
         .total .amount { font-size: 1.15rem; }
         .note { text-align: center; color: var(--color-text-muted); font-size: .75rem; margin-top: 1.25rem; line-height: 1.6; }
+
+        @media (max-width: 480px) {
+            .wrap { padding: 1.25rem .75rem 2.5rem; }
+            .head h1 { font-size: 1.3rem; }
+            .row { gap: .7rem; padding: .75rem .9rem; }
+            .total { padding: .9rem; }
+        }
     </style>
     </x-slot:head>
 

@@ -19,9 +19,9 @@
         .badge-cancelled{background:var(--color-bg-overlay);color:var(--color-text-muted);}
         .progress-bar-bg{background:var(--color-bg-overlay);border-radius:var(--radius-full);height:6px;overflow:hidden;min-width:80px;}
         .progress-bar-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--color-primary),var(--color-accent));}
-        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:center;justify-content:center;padding:1rem;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:flex-end;justify-content:center;padding:0;}
         .modal-overlay.open{display:flex;}
-        .modal{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl);padding:1.75rem;width:100%;max-width:520px;box-shadow:var(--shadow-md);}
+        .modal{background:var(--color-bg-elevated);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem;width:100%;max-width:100%;max-height:92dvh;overflow-y:auto;box-shadow:var(--shadow-md);}
         .modal h3{font-size:1.05rem;font-weight:600;margin-bottom:1.2rem;}
         .form-group{margin-bottom:.85rem;}
         .form-group label{display:block;font-size:.82rem;font-weight:500;color:var(--color-text-secondary);margin-bottom:.3rem;}
@@ -31,7 +31,16 @@
         .field-error.show{display:block;}
         .alert{padding:.7rem 1rem;border-radius:var(--radius-md);font-size:.875rem;margin-bottom:.9rem;}
         .alert-error{background:var(--color-error-bg);color:var(--color-error);}
-        #toast{position:fixed;top:1.25rem;right:1.25rem;z-index:9999;padding:.75rem 1.25rem;border-radius:var(--radius-md);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-md);display:none;}
+        #toast{position:fixed;top:1rem;left:1rem;right:1rem;z-index:9999;padding:.75rem 1.25rem;border-radius:var(--radius-md);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-md);display:none;}
+        @media (max-width:639px){
+            .btn{min-height:40px;}
+            .form-control{min-height:42px;font-size:1rem;}
+        }
+        @media (min-width:640px){
+            .modal-overlay{align-items:center;padding:1rem;}
+            .modal{border-radius:var(--radius-xl);padding:1.75rem;max-width:520px;max-height:90vh;}
+            #toast{top:1.25rem;left:auto;right:1.25rem;}
+        }
     </style>
     </x-slot:head>
 
@@ -42,12 +51,12 @@
     ]" />
 
     {{-- Page title --}}
-    <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;flex-wrap:wrap;gap:.75rem;">
-        <div>
+    <div class="ff-page-head" style="margin-top:1.5rem;">
+        <div class="ff-page-head-main">
             <h1 style="font-size:1.5rem;font-weight:700;">Campaigns</h1>
             <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;">Manage fund raising campaigns and member enrollment</p>
         </div>
-        <div style="display:flex;gap:.75rem;">
+        <div class="ff-page-head-actions">
             <a href="{{ route('fund-raising.index') }}" class="btn btn-ghost">← Member Balances</a>
             <a href="{{ route('campaigns.create') }}" class="btn btn-ghost">Full Form</a>
             <button class="btn btn-primary" onclick="openModal('modal-create')">+ New Campaign</button>
@@ -65,7 +74,7 @@
         $totalRaised       = array_sum(array_column($campaigns, 'collected_amount'));
         $totalTarget       = array_sum(array_column($campaigns, 'target_amount'));
     @endphp
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;">
+    <div class="ff-grid-cards" style="margin-bottom:1.5rem;">
         <div class="card">
             <div style="font-size:.72rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Total Campaigns</div>
             <div style="font-size:1.5rem;font-weight:700;">{{ count($campaigns) }}</div>
@@ -85,7 +94,7 @@
     </div>
 
     <div class="card">
-        <div style="overflow-x:auto;">
+        <div class="ff-table-wrap">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -150,13 +159,13 @@
     <div class="modal">
         <h3>New Campaign</h3>
         <div id="create-err" class="alert alert-error" style="display:none;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
-            <div style="grid-column:1/-1;" class="form-group">
+        <div class="ff-form-grid" style="gap:.75rem;">
+            <div class="form-group ff-form-full">
                 <label>Name <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="c_name" placeholder="e.g. Annual Trip 2026">
                 <span class="field-error" id="err-name"></span>
             </div>
-            <div style="grid-column:1/-1;" class="form-group">
+            <div class="form-group ff-form-full">
                 <label>Description</label>
                 <textarea class="form-control" id="c_desc" rows="2" placeholder="What is this campaign for?"></textarea>
             </div>
@@ -165,7 +174,7 @@
                 <input class="form-control" id="c_target" type="number" step="0.01" min="0" placeholder="Sin meta">
                 <span class="field-error" id="err-target_amount"></span>
             </div>
-            <div></div>
+            <div class="hidden md:block"></div>
             <div class="form-group">
                 <label>Cuota mensual (USD) <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="c_fee" type="number" step="0.01" min="0.01" placeholder="1.00" value="1.00">
@@ -176,7 +185,7 @@
                 <input class="form-control" id="c_penalty" type="number" step="0.0001" min="0" placeholder="0.05" value="0.05">
                 <span class="field-error" id="err-daily_penalty_rate"></span>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group ff-form-full">
                 <label>Día de cobro mensual <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="c_due_day" type="number" min="1" max="28" step="1" value="15"
                        style="max-width:120px;">
@@ -198,7 +207,7 @@
         <div style="background:var(--color-info-bg);border:1px solid var(--color-info);border-radius:var(--radius-md);padding:.65rem 1rem;font-size:.82rem;color:var(--color-text-secondary);margin-bottom:.75rem;">
             Status will be <strong style="color:var(--color-info);">Draft</strong>. Activate when ready.
         </div>
-        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+        <div class="ff-btn-group" style="justify-content:flex-end;">
             <button class="btn btn-ghost" onclick="closeModal('modal-create')">Cancel</button>
             <button class="btn btn-primary" id="btn-create" onclick="submitCreate()">Save Campaign</button>
         </div>

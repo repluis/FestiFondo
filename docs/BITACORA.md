@@ -9,6 +9,55 @@ ni datos personales.
 
 ---
 
+## 2027-01-01 — Responsive, Fase 4: verificación en navegador (360–1280px)
+
+**Qué se verificó**
+- Recorrido completo en navegador sobre servidor local (`127.0.0.1:8000`) en los 5 anchos del plan: `360x800`, `390x844`, `768x1024`, `1024x800` y `1280x800`.
+- **19 rutas comprobadas** (3 públicas como invitado: `/`, `/login`, `/v1/games/secret-santa`; y 16 autenticadas/dinámicas: `/`, `/transparencia/{uuid}`, `/dashboard`, campañas `index/create/show/edit`, miembros `index/create/show/edit`, `/v1/financial/fund-raising`, `/v1/financial/fund-transfers`, `/v1/reports`, `/v1/reports/transactions`, `/v1/games/secret-santa`): **0 px de desborde horizontal** en todas las rutas y en los 5 anchos.
+- **Pruebas interactivas en `360x800`:** apertura/cierre del menú lateral móvil (`☰`) y modal `+ New Member` (hoja inferior a ancho completo con scroll interno y cierre limpio).
+- **Consola:** 0 errores de JavaScript.
+- **Tests:** 165/165 pasan; `public/build` compilado con `npm run build`.
+
+**Pendiente (requiere acción manual):** probar en celular real y subir `public/build` a alwaysdata.
+
+## 2027-01-01 — Responsive, Fase 3: adaptación de todas las vistas
+
+**Qué se hizo**
+- **Prioridad 1 (públicas / entrada):**
+  - `Games/secret-santa-reveal` y `Dashboard/transparency`: paddings y tipografía adaptados en `< 480px`.
+  - `Dashboard/home` y `welcome`: grillas de KPI y tarjetas de características migradas a `ff-grid-cards`, tabla de últimos pagos envuelta en `ff-table-wrap`, botones táctiles (`min-height: 40–44px`) y hero compacto en móvil.
+  - `Auth/login`: padding `p-6 sm:p-8`, campos táctiles (`min-height: 44px`, `1rem` en móvil) y scroll seguro en pantallas cortas.
+- **Prioridad 2 (Campañas):**
+  - `Campaigns/index`, `create`, `edit`: cabeceras con `ff-page-head`, estadísticas en `ff-grid-cards`, formularios en `ff-form-grid` (1 col móvil → 2 col `md`), tabla en `ff-table-wrap`, modales tipo hoja inferior con scroll interno y toasts adaptados a ancho móvil.
+- **Prioridad 3 (Miembros, Cobros y Amigo Secreto):**
+  - `Members/index`, `show`, `create`, `edit`: cabeceras con `ff-page-head`, estadísticas en `ff-grid-cards--3`, filtros apilados en móvil, detalle en 1 columna bajo `lg` (y `.detail-row` en 1 col bajo `sm`), formularios en `ff-form-grid`.
+  - `FundRaising/index`, `show`, `create`, `edit`: cabeceras con `ff-page-head`, estadísticas en `ff-grid-cards--3`, filtros flexibles, tablas en `ff-table-wrap`, modales tipo hoja inferior en móvil y formularios en `ff-form-grid`.
+  - `Games/secret-santa`: `.grid-2` seguro con `minmax(min(340px, 100%), 1fr)`, selectores y botones táctiles a ancho completo en `< 640px`.
+- **Prioridad 4 (Reportes, Dashboard y resto):**
+  - `Reports/index` y `Reports/transactions`: tarjetas en `ff-grid-cards--3` / `ff-grid-cards`, barra de filtros apilada con controles táctiles en móvil y tabla con scroll horizontal interno vía `x-ui.table`.
+  - `Dashboard/index`: gráfica mensual y tabla de estado de cuenta con `ff-table-wrap` y leyendas de donas flexibles (`min-width: 0`).
+  - `FundTransfers/index` y `Auth/register`: tipografía escalable y controles táctiles en móvil.
+
+**Verificación**
+- `npm run build` compiló sin errores (`public/build`).
+- Tests: 165/165 pasan (`Unit`: 92/92, `Feature`: 73/73).
+
+## 2027-01-01 — Responsive, Fase 2: componentes compartidos
+
+**Qué se hizo**
+- **`resources/css/responsive.css`:** se implementaron las clases reutilizables mobile-first con prefijo `ff-` (usando únicamente tokens de `colors.css`):
+  - **2.1 Grillas (`ff-grid-cards`, `ff-grid-cards--2`, `ff-grid-cards--3`):** 1 → 2 (`sm`) → 4 (`lg`) columnas con `min-width: 0` en sus hijos; `components/dash/kpi` acepta atributos/clases adicionales y protege el texto contra desborde.
+  - **2.2 Formularios (`ff-form-grid`, `ff-form-full`, `ff-field`, `ff-control`, `ff-check`):** 1 columna en celular y 2 desde `md`; campos con alto mínimo táctil (42px) y fuente `1rem` en móvil para evitar zoom automático en iOS, restaurando el estilo original desde `md`. Se actualizaron `form/input`, `form/select`, `form/textarea` y `form/checkbox`.
+  - **2.3 Tablas (`ff-table-wrap`, `ff-table-wrap--bordered`, `ff-table`):** contenedor con `overflow-x: auto` y scroll táctil aplicado a `ui/table` y listo para envolver tablas manuales en Fase 3.
+  - **2.4 Modales (`ff-modal-*`):** en `< 640px` se comportan como hoja inferior a ancho completo (`max-height: 92dvh`) con scroll interno; desde `sm` quedan centrados con el ancho por tamaño (`sm|md|lg|xl`). Se actualizó `ui/modal` (con `@once` para `openModal`/`closeModal` y atributos ARIA) y se agregó cierre con tecla `Escape` en `resources/js/app.js`.
+  - **2.5 Botones (`ff-btn`, variantes/tamaños, `ff-btn-group`):** alto mínimo táctil (40–44px) en celular y grupos con `flex-wrap: wrap`; actualizado `ui/button` sin `onmouseover`/`onmouseout` en línea.
+  - **2.6 Cabecera de página (`ff-page-head`, `ff-page-head-main`, `ff-page-head-actions`):** columna en celular y fila con `justify-content: space-between` desde `sm`.
+  - **2.7 Paginación y Breadcrumb (`ff-pagination*`, `ff-breadcrumb*`):** `ui/pagination` apila resumen y enlaces táctiles en móvil con `flex-wrap`; `ui/breadcrumb` permite salto de línea y `overflow-wrap: anywhere` para nombres largos.
+
+**Verificación**
+- `npm run build` compiló sin errores (`public/build`).
+- Tests: 165/165 pasan (`Unit`: 92/92, `Feature`: 73/73).
+
 ## 2026-12-26 — Vista de campaña responsive (adelantada de la Fase 3)
 
 Pedido: que en `Campaigns/show` se pueda **pagar cómodo desde el celular** y **ver el historial**.

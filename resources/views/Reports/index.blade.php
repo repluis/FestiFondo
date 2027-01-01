@@ -60,7 +60,7 @@
             </p>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;">
+        <div class="ff-grid-cards--3" style="gap: 1.25rem;">
 
             <a href="{{ route('reports.transactions') }}" class="report-card">
                 <div class="report-card-icon">📋</div>

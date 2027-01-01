@@ -3,14 +3,27 @@
     <x-slot:head>
     <style>
         .detail-row {
-            display:grid; grid-template-columns:180px 1fr;
+            display:grid; grid-template-columns:1fr;
             padding:.75rem 0; border-bottom:1px solid var(--color-border);
-            align-items:start; gap:1rem;
+            align-items:start; gap:.25rem;
         }
         .detail-row:last-child { border-bottom:none; }
         .detail-label { font-size:.8rem; color:var(--color-text-muted); font-weight:600;
                         text-transform:uppercase; letter-spacing:.04em; padding-top:.1rem; }
         .detail-value { font-size:.9rem; color:var(--color-text-primary); word-break:break-word; }
+        .member-detail-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; align-items:start; }
+        .member-detail-grid > * { min-width:0; }
+        .member-toast {
+            position:fixed; top:1rem; left:1rem; right:1rem; z-index:9999; padding:.75rem 1.25rem;
+            border-radius:var(--radius-md); font-size:.875rem; font-weight:500; box-shadow:var(--shadow-lg); display:none;
+        }
+        @media (min-width:640px) {
+            .detail-row { grid-template-columns:180px 1fr; gap:1rem; }
+            .member-toast { top:1.25rem; left:auto; right:1.25rem; }
+        }
+        @media (min-width:1024px) {
+            .member-detail-grid { grid-template-columns:2fr 1fr; }
+        }
     </style>
     </x-slot:head>
 
@@ -22,12 +35,12 @@
         ]" />
 
         {{-- Page header --}}
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;">
-            <div style="display:flex;align-items:center;gap:1rem;">
+        <div class="ff-page-head" style="margin-top:1.5rem;">
+            <div class="ff-page-head-main" style="display:flex;align-items:center;gap:1rem;">
                 <x-ui.avatar :name="$member['full_name']" size="52px" />
-                <div>
-                    <h1 style="font-size:1.4rem;font-weight:700;">{{ $member['full_name'] }}</h1>
-                    <div style="display:flex;align-items:center;gap:.5rem;margin-top:.3rem;">
+                <div style="min-width:0;">
+                    <h1 style="font-size:1.4rem;font-weight:700;overflow-wrap:anywhere;">{{ $member['full_name'] }}</h1>
+                    <div style="display:flex;align-items:center;gap:.5rem;margin-top:.3rem;flex-wrap:wrap;">
                         <span style="font-size:.85rem;color:var(--color-accent);font-weight:600;">
                             {{ $member['identification'] }}
                         </span>
@@ -40,7 +53,7 @@
                 </div>
             </div>
 
-            <div style="display:flex;gap:.75rem;">
+            <div class="ff-page-head-actions">
                 <a href="{{ route('members.index') }}">
                     <x-ui.button variant="ghost">← Members</x-ui.button>
                 </a>
@@ -56,7 +69,7 @@
             </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;">
+        <div class="member-detail-grid">
 
             {{-- Main info card --}}
             <x-ui.card title="Member Information">
@@ -165,8 +178,7 @@
     </x-slot:footer>
 </x-ui.modal>
 
-<div id="toast" style="position:fixed;top:1.25rem;right:1.25rem;z-index:9999;padding:.75rem 1.25rem;
-    border-radius:var(--radius-md);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-lg);display:none;"></div>
+<div id="toast" class="member-toast"></div>
 
 <script>
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;

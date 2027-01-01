@@ -86,6 +86,14 @@
         .icon-big { font-size: 3.5rem; margin: 1.5rem 0 1rem; }
         .msg { color: var(--color-text-secondary); font-size: .95rem; line-height: 1.6; }
 
+        @media (max-width: 480px) {
+            .stage { padding: 1.25rem .75rem; }
+            .panel { padding: 1.75rem 1.15rem; }
+            .title { font-size: 1.35rem; }
+            .name  { font-size: 1.65rem; }
+            .gift  { margin: 1.5rem auto 1.25rem; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .gift.shaking, .countdown span, .name, .confetti { animation: none !important; }
             .name { opacity: 1; }

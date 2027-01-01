@@ -13,7 +13,7 @@
         </div>
 
         {{-- ── Indicadores ─────────────────────────────────────────────── --}}
-        <div class="dash-grid-kpi">
+        <div class="ff-grid-cards" style="margin-bottom:1.5rem;">
             <x-dash.kpi icon="💰" label="Total recaudado" :value="'$'.number_format($kpis['collected'], 2)"
                         :hint="$kpis['payments_count'].' pagos registrados'" color="var(--color-success)" />
             <x-dash.kpi icon="✅" label="Miembros al día" :value="$kpis['up_to_date'].' / '.$kpis['members']"
@@ -80,7 +80,7 @@
                             $waText = implode("\n", $lines);
                         }
                     @endphp
-                    <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.85rem;">
+                    <div class="ff-btn-group" style="margin-top:.85rem;">
                         <button type="button" class="dash-link primary share-btn" style="cursor:pointer; font-family:inherit;"
                                 data-url="{{ route('transparency', $c->uuid) }}"
                                 data-title="Transparencia financiera — {{ ucfirst(str_replace('_', ' ', $c->name)) }}">
@@ -115,7 +115,7 @@
         {{-- ── Últimos pagos ──────────────────────────────────────────── --}}
         <x-ui.card title="🧾 Últimos pagos" padding="0">
             @if (count($recentPayments))
-                <div class="dash-scroll">
+                <div class="ff-table-wrap">
                     <table class="dash-table">
                         <thead>
                             <tr>

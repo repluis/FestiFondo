@@ -2,7 +2,8 @@
     <x-slot:title>{{ $campaign['name'] }} — FestiFondo</x-slot:title>
     <x-slot:head>
     <style>
-        body{background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;padding:1.5rem 2rem;}
+        body{background:var(--color-bg-base);color:var(--color-text-primary);min-height:100vh;padding:1rem;}
+        @media(min-width:640px){body{padding:1.5rem 2rem;}}
         .page-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem;flex-wrap:wrap;}
         .back-link{color:var(--color-text-muted);text-decoration:none;font-size:.9rem;padding:.35rem .7rem;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);}
         .back-link:hover{color:var(--color-accent);border-color:var(--color-accent);}
@@ -30,9 +31,13 @@
         .btn-ghost{background:transparent;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);} .btn-ghost:hover{background:var(--color-bg-elevated);}
         .btn-danger{background:transparent;color:var(--color-error);border:1px solid var(--color-error);} .btn-danger:hover{background:var(--color-error-bg);}
         .btn:disabled{opacity:.5;cursor:not-allowed;}
-        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:center;justify-content:center;padding:1rem;}
+        .modal-overlay{display:none;position:fixed;inset:0;background:var(--color-backdrop);z-index:50;align-items:flex-end;justify-content:center;padding:0;}
         .modal-overlay.open{display:flex;}
-        .modal{background:var(--color-bg-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl);padding:1.75rem;width:100%;max-width:500px;box-shadow:var(--shadow-md);}
+        .modal{background:var(--color-bg-surface);border:1px solid var(--color-border-subtle);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem;width:100%;max-width:100%;max-height:92dvh;overflow-y:auto;box-shadow:var(--shadow-md);}
+        @media(min-width:640px){
+            .modal-overlay{align-items:center;padding:1rem;}
+            .modal{border-radius:var(--radius-xl);padding:1.75rem;max-width:500px;max-height:90vh;}
+        }
         .modal h3{font-size:1.05rem;font-weight:600;margin-bottom:1.2rem;}
         .form-group{margin-bottom:.9rem;}
         .form-group label{display:block;font-size:.8rem;font-weight:500;color:var(--color-text-secondary);margin-bottom:.3rem;}
@@ -99,7 +104,7 @@
 
     <div id="members-alert" style="display:none;" class="alert alert-success"></div>
 
-    <div style="overflow-x:auto;">
+    <div class="ff-table-wrap">
         <table class="data-table">
             <thead>
                 <tr>

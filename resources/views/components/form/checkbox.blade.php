@@ -5,27 +5,21 @@
     'error'   => null,
 ])
 
-<div style="display: flex; flex-direction: column; gap: 0.35rem;">
+<div class="ff-field">
 
-    <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.875rem; color: var(--color-text-secondary);">
+    <label class="ff-check">
         <input
             type="checkbox"
             id="{{ $name }}"
             name="{{ $name }}"
             {{ $checked ? 'checked' : '' }}
-            style="
-                width: 16px;
-                height: 16px;
-                accent-color: var(--color-primary);
-                cursor: pointer;
-            "
-            {{ $attributes }}
+            {{ $attributes->class(['ff-check-input']) }}
         >
-        {{ $label }}
+        <span>{{ $label }}</span>
     </label>
 
     @if ($error)
-        <span style="font-size: 0.8rem; color: var(--color-error);">{{ $error }}</span>
+        <span class="ff-field-error">{{ $error }}</span>
     @endif
 
 </div>

@@ -35,7 +35,7 @@ Leyenda: ✅ hecho · 🔄 en curso · ⏳ pendiente
 
 ---
 
-## 2. Lo nuevo: diseño responsive 🔄 (Fases 0 y 1 terminadas; sigue la Fase 2)
+## 2. Lo nuevo: diseño responsive 🔄 (Fases 0, 1, 2 y 3 terminadas; sigue la Fase 4)
 
 ### Objetivo
 Que todas las páginas se usen cómodamente en celular (desde 360px de ancho), tablet y escritorio,
@@ -121,32 +121,32 @@ quedaron resueltas en la Fase 0 con `<x-layout.document>` / `<x-layout.app>`.
 contenido muy ancho. ✅ Corregido el 2026-12-26 junto con la vista de campaña: la sidebar ya no se
 encoge y ninguna página tiene scroll horizontal a 1024/1280px.
 
-### Fase 2 — Componentes compartidos
+### Fase 2 — Componentes compartidos ✅ 2027-01-01
 | # | Tarea                                                                         | Archivos                       | Estado |
 |---|-------------------------------------------------------------------------------|--------------------------------|:------:|
-| 2.1 | Clase `ff-grid-cards`: 1 → 2 → 4 columnas para KPI y tarjetas               | `responsive.css`, `dash/kpi`   | ⏳ |
-| 2.2 | Clase `ff-form-grid`: 1 columna en celular, 2 desde `md`                     | `responsive.css`, `form/*`     | ⏳ |
-| 2.3 | Tablas: contenedor `ff-table-wrap` con `overflow-x:auto` para las tablas hechas a mano | `ui/table`, vistas con `<table>` | ⏳ |
-| 2.4 | Modal: ancho completo y alto máximo con scroll en celular                    | `ui/modal` y modales en vistas | ⏳ |
-| 2.5 | Botones: alto mínimo táctil; grupos de botones que bajan a varias filas      | `ui/button`                    | ⏳ |
-| 2.6 | Cabecera de página (título + acciones): pasa a columna en celular            | `responsive.css`               | ⏳ |
-| 2.7 | `ui/pagination` y `ui/breadcrumb` sin desbordarse                            | `ui/pagination`, `ui/breadcrumb` | ⏳ |
+| 2.1 | Clase `ff-grid-cards`: 1 → 2 → 4 columnas para KPI y tarjetas               | `responsive.css`, `dash/kpi`, `dash/styles` | ✅ |
+| 2.2 | Clase `ff-form-grid`: 1 columna en celular, 2 desde `md`                     | `responsive.css`, `form/*`     | ✅ |
+| 2.3 | Tablas: contenedor `ff-table-wrap` con `overflow-x:auto` para las tablas hechas a mano | `responsive.css`, `ui/table` | ✅ |
+| 2.4 | Modal: ancho completo y alto máximo con scroll en celular                    | `responsive.css`, `ui/modal`, `resources/js/app.js` | ✅ |
+| 2.5 | Botones: alto mínimo táctil; grupos de botones que bajan a varias filas      | `responsive.css`, `ui/button`  | ✅ |
+| 2.6 | Cabecera de página (título + acciones): pasa a columna en celular            | `responsive.css`               | ✅ |
+| 2.7 | `ui/pagination` y `ui/breadcrumb` sin desbordarse                            | `responsive.css`, `ui/pagination`, `ui/breadcrumb` | ✅ |
 
-### Fase 3 — Páginas (por prioridad de uso en celular)
+### Fase 3 — Páginas (por prioridad de uso en celular) ✅ 2027-01-01
 | Prioridad | Vista                                      | Motivo                                               | Estado |
 |:---------:|--------------------------------------------|------------------------------------------------------|:------:|
-| 1 | `Games/secret-santa-reveal`                        | Pública; los participantes la abren desde WhatsApp   | ⏳ |
-| 1 | `Dashboard/transparency`                           | Pública; se comparte por WhatsApp                    | ⏳ |
-| 1 | `Dashboard/home`, `welcome`                        | Primera página que ve todo el mundo                  | ⏳ |
-| 1 | `Auth/login`                                       | Puerta de entrada                                    | ⏳ |
+| 1 | `Games/secret-santa-reveal`                        | Pública; los participantes la abren desde WhatsApp   | ✅ 2027-01-01 |
+| 1 | `Dashboard/transparency`                           | Pública; se comparte por WhatsApp                    | ✅ 2027-01-01 |
+| 1 | `Dashboard/home`, `welcome`                        | Primera página que ve todo el mundo                  | ✅ 2027-01-01 |
+| 1 | `Auth/login`                                       | Puerta de entrada                                    | ✅ 2027-01-01 |
 | 2 | `Campaigns/show`                                   | La más usada y la más grande (~1.550 líneas): tarjetas, tablas de miembros, gastos, presupuestos, devoluciones, modales | ✅ 2026-12-26 (adelantada; ver bitácora) |
-| 2 | `Campaigns/index`, `create`, `edit`                | Gestión diaria                                       | ⏳ |
-| 3 | `Members/index`, `show`, `create`, `edit`          | Gestión de miembros                                  | ⏳ |
-| 3 | `FundRaising/index`, `show`, `create`, `edit`      | Proceso de cobros (tabla de vista previa ancha)      | ⏳ |
-| 3 | `Games/secret-santa`                               | Panel del sorteo                                     | ⏳ |
-| 4 | `Reports/index`, `Reports/transactions`            | Tabla con muchas columnas: scroll interno + filtros apilados | ⏳ |
-| 4 | `Dashboard/index`                                  | Dashboard privado                                    | ⏳ |
-| 4 | `FundTransfers/index`, `Auth/register`             | Uso bajo                                             | ⏳ |
+| 2 | `Campaigns/index`, `create`, `edit`                | Gestión diaria                                       | ✅ 2027-01-01 |
+| 3 | `Members/index`, `show`, `create`, `edit`          | Gestión de miembros                                  | ✅ 2027-01-01 |
+| 3 | `FundRaising/index`, `show`, `create`, `edit`      | Proceso de cobros (tabla de vista previa ancha)      | ✅ 2027-01-01 |
+| 3 | `Games/secret-santa`                               | Panel del sorteo                                     | ✅ 2027-01-01 |
+| 4 | `Reports/index`, `Reports/transactions`            | Tabla con muchas columnas: scroll interno + filtros apilados | ✅ 2027-01-01 |
+| 4 | `Dashboard/index`                                  | Dashboard privado                                    | ✅ 2027-01-01 |
+| 4 | `FundTransfers/index`, `Auth/register`             | Uso bajo                                             | ✅ 2027-01-01 |
 
 Para cada vista:
 1. Reemplazar `grid-template-columns` fijos por clases `ff-`.
@@ -158,11 +158,11 @@ Para cada vista:
 ### Fase 4 — Verificación y despliegue
 | # | Tarea                                                                        | Estado |
 |---|------------------------------------------------------------------------------|:------:|
-| 4.1 | Recorrer todas las páginas en DevTools (360, 390, 768, 1024, 1280)         | ⏳ |
+| 4.1 | Recorrer todas las páginas en DevTools (360, 390, 768, 1024, 1280)         | ✅ 2027-01-01 |
 | 4.2 | Probar en un celular real (Android/iPhone) las páginas públicas            | ⏳ |
-| 4.3 | `php artisan test`                                                         | ⏳ |
-| 4.4 | `npm run build` y subir `public/build` a alwaysdata                        | ⏳ |
-| 4.5 | Registrar el cierre en la bitácora                                          | ⏳ |
+| 4.3 | `php artisan test`                                                         | ✅ 2027-01-01 (165/165) |
+| 4.4 | `npm run build` y subir `public/build` a alwaysdata                        | 🔄 (`public/build` compilado; falta subir al servidor) |
+| 4.5 | Registrar el cierre en la bitácora                                          | ✅ 2027-01-01 |
 
 ### Orden de commits sugerido
 Un commit por fase, o por vista grande, para poder revertir sin perder lo demás:

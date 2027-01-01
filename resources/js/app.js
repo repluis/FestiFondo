@@ -75,6 +75,11 @@ document.addEventListener('keydown', (event) => {
         setMenu(false);
         document.querySelector('[data-ff-menu-toggle]')?.focus();
     }
+    document.querySelectorAll('.ff-modal-backdrop').forEach((modal) => {
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        }
+    });
 });
 
 // Si se agranda la ventana a escritorio con el menú abierto, se cierra.

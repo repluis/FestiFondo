@@ -7,43 +7,30 @@
     'required' => false,
 ])
 
-<div style="display: flex; flex-direction: column; gap: 0.35rem;">
+<div class="ff-field">
 
     @if ($label)
-        <label for="{{ $name }}" style="font-size: 0.875rem; font-weight: 500; color: var(--color-text-secondary);">
+        <label for="{{ $name }}" class="ff-label">
             {{ $label }}
-            @if ($required) <span style="color: var(--color-error);">*</span> @endif
+            @if ($required) <span class="ff-label-required">*</span> @endif
         </label>
     @endif
 
     <select
         id="{{ $name }}"
         name="{{ $name }}"
-        style="
-            background: var(--color-bg-elevated);
-            border: 1px solid {{ $error ? 'var(--color-error)' : 'var(--color-border-subtle)' }};
-            border-radius: var(--radius-md);
-            padding: 0.55rem 0.875rem;
-            color: var(--color-text-primary);
-            font-size: 0.875rem;
-            outline: none;
-            width: 100%;
-            box-sizing: border-box;
-            cursor: pointer;
-        "
-        {{ $attributes }}
+        {{ $attributes->class(['ff-control', 'ff-control--select', 'ff-control--error' => (bool) $error]) }}
     >
-        <option value="" style="background: var(--color-bg-elevated);">-- Select --</option>
-        @foreach ($options as $value => $label)
-            <option value="{{ $value }}" {{ $selected == $value ? 'selected' : '' }}
-                    style="background: var(--color-bg-elevated);">
-                {{ $label }}
+        <option value="">-- Select --</option>
+        @foreach ($options as $value => $optionLabel)
+            <option value="{{ $value }}" {{ $selected == $value ? 'selected' : '' }}>
+                {{ $optionLabel }}
             </option>
         @endforeach
     </select>
 
     @if ($error)
-        <span style="font-size: 0.8rem; color: var(--color-error);">{{ $error }}</span>
+        <span class="ff-field-error">{{ $error }}</span>
     @endif
 
 </div>

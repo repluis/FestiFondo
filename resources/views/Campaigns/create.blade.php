@@ -22,6 +22,11 @@
         .chk-item:hover{background:var(--color-bg-overlay);}
         .chk-item input[type=checkbox]{accent-color:var(--color-primary);width:14px;height:14px;}
         .chk-item label{cursor:pointer;font-size:.86rem;color:var(--color-text-secondary);}
+        @media (max-width:639px){
+            .card{padding:1.25rem;}
+            .btn{min-height:42px;}
+            .form-control{min-height:42px;font-size:1rem;}
+        }
     </style>
     </x-slot:head>
 
@@ -40,13 +45,13 @@
         <div id="form-err" class="alert alert-error" style="display:none;"></div>
         <div id="form-ok"  class="alert alert-success" style="display:none;"></div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-            <div class="form-group" style="grid-column:1/-1;">
+        <div class="ff-form-grid">
+            <div class="form-group ff-form-full">
                 <label>Campaign Name <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="f_name" placeholder="e.g. Annual Trip 2026">
                 <span class="field-error" id="err-name"></span>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group ff-form-full">
                 <label>Description</label>
                 <textarea class="form-control" id="f_desc" rows="3" placeholder="What is this campaign for?"></textarea>
             </div>
@@ -55,7 +60,7 @@
                 <input class="form-control" id="f_target" type="number" step="0.01" min="0" placeholder="Sin meta">
                 <span class="field-error" id="err-target_amount"></span>
             </div>
-            <div></div>
+            <div class="hidden md:block"></div>
             <div class="form-group">
                 <label>Cuota mensual (USD) <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="f_fee" type="number" step="0.01" min="0.01" placeholder="1.00" value="1.00">
@@ -68,7 +73,7 @@
                 <span class="field-error" id="err-daily_penalty_rate"></span>
                 <small style="color:var(--color-text-muted);font-size:.75rem;">Monto por cada día de atraso en el pago.</small>
             </div>
-            <div class="form-group" style="grid-column:1/-1;">
+            <div class="form-group ff-form-full">
                 <label>Día de cobro mensual <span style="color:var(--color-error);">*</span></label>
                 <input class="form-control" id="f_due_day" type="number" min="1" max="28" step="1" value="15"
                        style="max-width:120px;">
@@ -100,7 +105,7 @@
             Status: <strong style="color:var(--color-info);">Draft</strong>. Actívala cuando esté lista para cobrar.
         </div>
 
-        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem;">
+        <div class="ff-btn-group" style="justify-content:flex-end;margin-top:1.25rem;">
             <a href="{{ route('campaigns.index') }}" class="btn btn-ghost">Cancel</a>
             <button class="btn btn-primary" id="btn-save" onclick="submitForm()">Save Campaign</button>
         </div>

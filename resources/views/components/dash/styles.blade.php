@@ -20,11 +20,12 @@
     .dash-kpi {
         background: var(--color-bg-surface); border: 1px solid var(--color-border);
         border-radius: var(--radius-lg); padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .35rem;
+        min-width: 0;
     }
-    .dash-kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .dash-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
     .dash-kpi-label { font-size: .72rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
-    .dash-kpi-icon { font-size: 1.2rem; }
-    .dash-kpi-value { font-size: 1.65rem; font-weight: 700; line-height: 1.2; }
+    .dash-kpi-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .dash-kpi-value { font-size: 1.65rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
     .dash-kpi-hint { font-size: .78rem; color: var(--color-text-muted); }
 
     .dash-rows { display: flex; flex-direction: column; gap: .9rem; }
@@ -71,5 +72,6 @@
     @media (max-width: 640px) {
         .dash-grid-2, .dash-grid-3 { grid-template-columns: 1fr; }
         .dash-kpi-value { font-size: 1.35rem; }
+        .dash-link { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
     }
 </style>

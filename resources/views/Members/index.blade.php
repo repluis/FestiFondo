@@ -5,13 +5,20 @@
         .field-error { font-size: 0.8rem; color: var(--color-error); margin-top: 0.25rem; display: none; }
         .field-error.show { display: block; }
         .toast {
-            position: fixed; top: 1.25rem; right: 1.25rem; z-index: 9999;
+            position: fixed; top: 1rem; left: 1rem; right: 1rem; z-index: 9999;
             padding: 0.75rem 1.25rem; border-radius: var(--radius-md);
             font-size: 0.875rem; font-weight: 500; box-shadow: var(--shadow-lg);
             display: none; align-items: center; gap: 0.5rem;
         }
         .toast.success { background: var(--color-success-bg); color: var(--color-success); display: flex; }
         .toast.error   { background: var(--color-error-bg);   color: var(--color-error);   display: flex; }
+        .members-filters { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+        @media (min-width: 640px) {
+            .toast { top: 1.25rem; left: auto; right: 1.25rem; }
+            .members-filters { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+            .members-filters > :first-child { flex: 1 1 260px; max-width: 280px; }
+            .members-filters > :last-child  { flex: 0 0 160px; }
+        }
     </style>
     </x-slot:head>
 
@@ -23,14 +30,14 @@
         ]" />
 
         {{-- Page title --}}
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;">
-            <div>
+        <div class="ff-page-head" style="margin-top:1.5rem;">
+            <div class="ff-page-head-main">
                 <h1 style="font-size:1.5rem;font-weight:700;color:var(--color-text-primary);">Members</h1>
                 <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;">
                     Manage member records and contribution status
                 </p>
             </div>
-            <div style="display:flex;gap:.75rem;">
+            <div class="ff-page-head-actions">
                 <a href="{{ route('members.create') }}">
                     <x-ui.button variant="ghost">Full Form</x-ui.button>
                 </a>
@@ -43,7 +50,7 @@
             $activeCount   = count(array_filter($members ?? [], fn($m) => $m['status'] === true));
             $inactiveCount = count(array_filter($members ?? [], fn($m) => $m['status'] === false));
         @endphp
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+        <div class="ff-grid-cards--3" style="margin-bottom:1.5rem;">
             <x-ui.card>
                 <p style="font-size:.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em;">Total Members</p>
                 <p style="font-size:1.75rem;font-weight:700;margin-top:.25rem;">{{ count($members ?? []) }}</p>
@@ -67,10 +74,10 @@
         <x-ui.card title="Members List">
 
             {{-- Filters --}}
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;">
+            <div class="members-filters">
                 <x-form.input name="search" placeholder="Search by name, CI or email…"
-                              style="max-width:280px;" oninput="filterTable()" />
-                <x-form.select name="filter_status" style="max-width:160px;"
+                              oninput="filterTable()" />
+                <x-form.select name="filter_status"
                                :options="['all'=>'All statuses','1'=>'Active','0'=>'Inactive']"
                                onchange="filterTable()" />
             </div>
@@ -149,7 +156,7 @@
 <x-ui.modal id="modal-create" title="New Member" size="lg">
     <form id="form-create" onsubmit="submitCreate(event)">
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="ff-form-grid">
             <div>
                 <x-form.input label="Identification (CI)" name="c_identification" placeholder="e.g. 1234567890" :required="true" />
                 <span class="field-error" id="err-identification"></span>

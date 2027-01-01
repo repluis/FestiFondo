@@ -6,7 +6,7 @@
     'color' => 'var(--color-text-primary)',
 ])
 
-<div class="dash-kpi">
+<div {{ $attributes->merge(['class' => 'dash-kpi']) }}>
     <div class="dash-kpi-top">
         <span class="dash-kpi-label">{{ $label }}</span>
         <span class="dash-kpi-icon">{{ $icon }}</span>

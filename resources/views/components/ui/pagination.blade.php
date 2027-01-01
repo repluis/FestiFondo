@@ -3,43 +3,40 @@
 ])
 
 @if ($paginator->hasPages())
-<nav style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.875rem;">
+<nav aria-label="Paginación" {{ $attributes->merge(['class' => 'ff-pagination']) }}>
 
-    <span style="color: var(--color-text-muted);">
+    <span class="ff-pagination-summary">
         Showing {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} of {{ $paginator->total() }}
     </span>
 
-    <div style="display: flex; gap: 0.25rem;">
+    <div class="ff-pagination-links">
 
         @if ($paginator->onFirstPage())
-            <span style="padding: 0.4rem 0.75rem; color: var(--color-text-disabled); border-radius: var(--radius-sm);">&lsaquo;</span>
+            <span class="ff-pagination-item ff-pagination-item--disabled" aria-disabled="true">&lsaquo;</span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}"
-               style="padding: 0.4rem 0.75rem; color: var(--color-text-secondary); border-radius: var(--radius-sm); text-decoration: none; background: var(--color-bg-elevated);">
+            <a href="{{ $paginator->previousPageUrl() }}" class="ff-pagination-item" aria-label="Anterior">
                 &lsaquo;
             </a>
         @endif
 
         @foreach ($paginator->getUrlRange(1, $paginator->lastPage()) as $page => $url)
             @if ($page == $paginator->currentPage())
-                <span style="padding: 0.4rem 0.75rem; background: var(--color-primary); color: var(--color-text-on-color); border-radius: var(--radius-sm); font-weight: 600;">
+                <span class="ff-pagination-item ff-pagination-item--active" aria-current="page">
                     {{ $page }}
                 </span>
             @else
-                <a href="{{ $url }}"
-                   style="padding: 0.4rem 0.75rem; color: var(--color-text-secondary); border-radius: var(--radius-sm); text-decoration: none; background: var(--color-bg-elevated);">
+                <a href="{{ $url }}" class="ff-pagination-item">
                     {{ $page }}
                 </a>
             @endif
         @endforeach
 
         @if ($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}"
-               style="padding: 0.4rem 0.75rem; color: var(--color-text-secondary); border-radius: var(--radius-sm); text-decoration: none; background: var(--color-bg-elevated);">
+            <a href="{{ $paginator->nextPageUrl() }}" class="ff-pagination-item" aria-label="Siguiente">
                 &rsaquo;
             </a>
         @else
-            <span style="padding: 0.4rem 0.75rem; color: var(--color-text-disabled); border-radius: var(--radius-sm);">&rsaquo;</span>
+            <span class="ff-pagination-item ff-pagination-item--disabled" aria-disabled="true">&rsaquo;</span>
         @endif
 
     </div>

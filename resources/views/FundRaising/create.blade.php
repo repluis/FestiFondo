@@ -14,29 +14,31 @@
             ['label'=>'New Campaign'],
         ]" />
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;">
-            <div>
+        <div class="ff-page-head" style="margin-top:1.5rem;">
+            <div class="ff-page-head-main">
                 <h1 style="font-size:1.5rem;font-weight:700;">New Campaign</h1>
                 <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;">
                     Define a new fund raising campaign. It starts in <em>draft</em> status.
                 </p>
             </div>
-            <a href="{{ route('fund-raising.index') }}">
-                <x-ui.button variant="ghost">← Back</x-ui.button>
-            </a>
+            <div class="ff-page-head-actions">
+                <a href="{{ route('fund-raising.index') }}">
+                    <x-ui.button variant="ghost">← Back</x-ui.button>
+                </a>
+            </div>
         </div>
 
         <x-ui.card>
             <form id="form-create" onsubmit="submitCreate(event)">
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+                <div class="ff-form-grid" style="gap:1.25rem;">
 
-                    <div style="grid-column:1/-1;">
+                    <div class="ff-form-full">
                         <x-form.input label="Campaign Name" name="name" placeholder="e.g. Annual Trip 2026" :required="true" />
                         <span class="field-error" id="err-name"></span>
                     </div>
 
-                    <div style="grid-column:1/-1;">
+                    <div class="ff-form-full">
                         <x-form.textarea label="Description" name="description" placeholder="What is this campaign for?" rows="3" />
                         <span class="field-error" id="err-description"></span>
                     </div>
@@ -47,7 +49,7 @@
                         <span class="field-error" id="err-target_amount"></span>
                     </div>
 
-                    <div>
+                    <div class="hidden md:block">
                         {{-- empty cell for alignment --}}
                     </div>
 
@@ -74,7 +76,7 @@
                     border-radius:var(--radius-md);padding:.75rem 1rem;
                     color:var(--color-error);font-size:.875rem;"></div>
 
-                <div style="display:flex;justify-content:flex-end;gap:.75rem;margin-top:1.5rem;
+                <div class="ff-btn-group" style="justify-content:flex-end;gap:.75rem;margin-top:1.5rem;
                     padding-top:1rem;border-top:1px solid var(--color-border);">
                     <a href="{{ route('fund-raising.index') }}">
                         <x-ui.button variant="ghost" type="button">Cancel</x-ui.button>

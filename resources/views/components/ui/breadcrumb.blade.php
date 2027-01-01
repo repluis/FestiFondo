@@ -2,19 +2,16 @@
     'items' => [],  {{-- [['label' => 'Home', 'url' => '/'], ['label' => 'Current']] --}}
 ])
 
-<nav aria-label="breadcrumb" style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem;">
+<nav aria-label="breadcrumb" {{ $attributes->merge(['class' => 'ff-breadcrumb']) }}>
     @foreach ($items as $index => $item)
 
         @if (!$loop->last)
-            <a href="{{ $item['url'] ?? '#' }}"
-               style="color: var(--color-text-secondary); text-decoration: none;"
-               onmouseover="this.style.color='var(--color-text-primary)'"
-               onmouseout="this.style.color='var(--color-text-secondary)'">
+            <a href="{{ $item['url'] ?? '#' }}" class="ff-breadcrumb-link">
                 {{ $item['label'] }}
             </a>
-            <span style="color: var(--color-text-disabled);">/</span>
+            <span class="ff-breadcrumb-sep" aria-hidden="true">/</span>
         @else
-            <span style="color: var(--color-text-primary); font-weight: 500;">{{ $item['label'] }}</span>
+            <span class="ff-breadcrumb-current">{{ $item['label'] }}</span>
         @endif
 
     @endforeach

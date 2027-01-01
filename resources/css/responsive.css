@@ -1,7 +1,7 @@
 /*
- * FestiFondo — Utilidades responsive
+ * FestiFondo — Utilidades responsive y componentes compartidos (Fase 2)
  *
- * Aquí van las clases ff- que cambian según el ancho de pantalla
+ * Aquí van las clases ff- reutilizables que cambian según el ancho de pantalla
  * (los estilos en línea style="..." no admiten @media).
  *
  * Puntos de quiebre (los mismos de Tailwind, ver docs/PLAN.md):
@@ -11,14 +11,505 @@
  *   lg    1024px  escritorio chico — aparece la sidebar
  *   xl    1280px  escritorio
  *
- * Escribir siempre mobile-first:
- *   .ff-algo { ...celular... }
- *   @media (min-width: 768px) { .ff-algo { ...tablet... } }
- *
- * Aquí van utilidades reutilizables por cualquier vista (grillas, formularios,
- * tablas…). Los componentes con comportamiento propio (header, sidebar) llevan
- * sus @media en su archivo (layout.css). Se completa en las fases 2 y 3.
+ * Reglas:
+ *   - Escribir siempre mobile-first.
+ *   - Colores SIEMPRE con var(--color-...) de colors.css (sin #hex ni rgba() sueltos).
+ *   - Escritorio (≥ 1024px / 1280px) conserva el aspecto actual.
  */
 
 @layer components {
+    /* ── 2.1 Grillas de KPI y tarjetas (1 → 2 → 4 columnas) ── */
+    .ff-grid-cards {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .ff-grid-cards > * {
+        min-width: 0;
+    }
+
+    .ff-grid-cards--2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .ff-grid-cards--2 > * {
+        min-width: 0;
+    }
+
+    .ff-grid-cards--3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .ff-grid-cards--3 > * {
+        min-width: 0;
+    }
+
+    /* ── 2.2 Grilla de formularios y controles (1 col → 2 en md) ── */
+    .ff-form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .ff-form-grid > * {
+        min-width: 0;
+    }
+
+    .ff-form-full {
+        grid-column: 1 / -1;
+    }
+
+    .ff-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    .ff-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+    }
+
+    .ff-label-required {
+        color: var(--color-error);
+    }
+
+    .ff-control {
+        background: var(--color-bg-elevated);
+        border: 1px solid var(--color-border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.625rem 0.875rem;
+        min-height: 42px;
+        color: var(--color-text-primary);
+        font-size: 1rem; /* evita zoom automático en iOS al enfocar */
+        font-family: inherit;
+        outline: none;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .ff-control:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary-subtle);
+    }
+
+    .ff-control--error {
+        border-color: var(--color-error);
+    }
+
+    .ff-control--select {
+        cursor: pointer;
+    }
+
+    .ff-control--select option {
+        background: var(--color-bg-elevated);
+    }
+
+    .ff-control--textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+
+    .ff-field-error {
+        font-size: 0.8rem;
+        color: var(--color-error);
+    }
+
+    .ff-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 40px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        color: var(--color-text-secondary);
+    }
+
+    .ff-check-input {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+    }
+
+    /* ── 2.3 Contenedor de tablas con scroll horizontal interno ── */
+    .ff-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ff-table-wrap--bordered {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--color-border);
+    }
+
+    .ff-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+
+    .ff-table thead tr {
+        background: var(--color-bg-elevated);
+    }
+
+    .ff-table th {
+        padding: 0.75rem 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--color-border);
+        white-space: nowrap;
+    }
+
+    .ff-table tbody {
+        background: var(--color-bg-surface);
+    }
+
+    /* ── 2.4 Modales: hoja inferior en celular, centrado en ≥ sm ── */
+    .ff-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: var(--color-backdrop);
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .ff-modal-dialog {
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 100%;
+        max-height: 92dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .ff-modal-dialog--sm { --ff-modal-width: 400px; }
+    .ff-modal-dialog--md { --ff-modal-width: 560px; }
+    .ff-modal-dialog--lg { --ff-modal-width: 720px; }
+    .ff-modal-dialog--xl { --ff-modal-width: 960px; }
+
+    .ff-modal-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .ff-modal-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ff-modal-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--color-text-muted);
+        font-size: 1.35rem;
+        line-height: 1;
+        min-width: 40px;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md);
+        flex-shrink: 0;
+        transition: background 0.15s, color 0.15s;
+    }
+
+    .ff-modal-close:hover {
+        background: var(--color-bg-overlay);
+        color: var(--color-text-primary);
+    }
+
+    .ff-modal-body {
+        padding: 1.25rem;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        color: var(--color-text-secondary);
+    }
+
+    .ff-modal-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid var(--color-border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    /* ── 2.5 Botones táctiles y grupos con salto de línea ── */
+    .ff-btn {
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        text-decoration: none;
+        line-height: 1.25;
+        transition: opacity 0.15s;
+        min-height: 42px;
+        padding: 0.55rem 1.15rem;
+        font-size: 0.875rem;
+    }
+
+    .ff-btn:hover {
+        opacity: 0.85;
+    }
+
+    .ff-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .ff-btn--primary   { background: var(--color-primary);   color: var(--color-text-on-color); }
+    .ff-btn--secondary { background: var(--color-secondary); color: var(--color-text-on-color); }
+    .ff-btn--accent    { background: var(--color-accent);    color: var(--color-bg-base); }
+    .ff-btn--ghost     { background: transparent; color: var(--color-text-secondary); border-color: var(--color-border); }
+    .ff-btn--danger    { background: var(--color-error);     color: var(--color-text-on-color); }
+
+    .ff-btn--sm { min-height: 40px; padding: 0.4rem 0.85rem;  font-size: 0.8rem; }
+    .ff-btn--md { min-height: 42px; padding: 0.55rem 1.25rem; font-size: 0.875rem; }
+    .ff-btn--lg { min-height: 44px; padding: 0.75rem 1.75rem; font-size: 1rem; }
+
+    .ff-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* ── 2.6 Cabecera de página (título + acciones) ── */
+    .ff-page-head {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ff-page-head-main {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .ff-page-head-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* ── 2.7 Paginación y Breadcrumb sin desborde ── */
+    .ff-pagination {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .ff-pagination-summary {
+        color: var(--color-text-muted);
+    }
+
+    .ff-pagination-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .ff-pagination-item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0.4rem 0.75rem;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        color: var(--color-text-secondary);
+        background: var(--color-bg-elevated);
+        transition: opacity 0.15s;
+    }
+
+    a.ff-pagination-item:hover {
+        opacity: 0.85;
+    }
+
+    .ff-pagination-item--active {
+        background: var(--color-primary);
+        color: var(--color-text-on-color);
+        font-weight: 600;
+    }
+
+    .ff-pagination-item--disabled {
+        background: transparent;
+        color: var(--color-text-disabled);
+    }
+
+    .ff-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.4rem;
+        font-size: 0.875rem;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .ff-breadcrumb-link {
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: color 0.15s;
+    }
+
+    .ff-breadcrumb-link:hover {
+        color: var(--color-text-primary);
+    }
+
+    .ff-breadcrumb-sep {
+        color: var(--color-text-disabled);
+        flex-shrink: 0;
+    }
+
+    .ff-breadcrumb-current {
+        color: var(--color-text-primary);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    /* ── Celular grande (≥ 640px) ────────────────────────── */
+    @media (min-width: 640px) {
+        .ff-grid-cards,
+        .ff-grid-cards--2,
+        .ff-grid-cards--3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ff-modal-backdrop {
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .ff-modal-dialog {
+            width: var(--ff-modal-width, 560px);
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: var(--radius-lg);
+        }
+
+        .ff-modal-header {
+            padding: 1rem 1.5rem;
+        }
+
+        .ff-modal-close {
+            min-width: 32px;
+            min-height: 32px;
+            font-size: 1.25rem;
+        }
+
+        .ff-modal-body {
+            padding: 1.5rem;
+        }
+
+        .ff-modal-footer {
+            padding: 1rem 1.5rem;
+        }
+
+        .ff-btn--sm { min-height: 0; padding: 0.3rem 0.75rem; }
+        .ff-btn--md { min-height: 0; padding: 0.5rem 1.25rem; }
+        .ff-btn--lg { min-height: 0; padding: 0.75rem 1.75rem; }
+
+        .ff-page-head {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .ff-pagination {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .ff-pagination-item {
+            min-width: 0;
+            min-height: 0;
+        }
+    }
+
+    /* ── Tablet (≥ 768px) ────────────────────────────────── */
+    @media (min-width: 768px) {
+        .ff-form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ff-control {
+            min-height: 0;
+            padding: 0.55rem 0.875rem;
+            font-size: 0.875rem;
+        }
+
+        .ff-check {
+            min-height: 0;
+        }
+
+        .ff-check-input {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    /* ── Escritorio chico (≥ 1024px) ─────────────────────── */
+    @media (min-width: 1024px) {
+        .ff-grid-cards {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .ff-grid-cards--3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
 }

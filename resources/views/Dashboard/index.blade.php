@@ -21,7 +21,7 @@
         .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; }
         .donut-center strong { font-size: 1.25rem; color: var(--color-text-primary); }
         .donut-center span { font-size: .7rem; color: var(--color-text-muted); }
-        .donut-list { display: flex; flex-direction: column; gap: .6rem; font-size: .82rem; min-width: 160px; }
+        .donut-list { display: flex; flex-direction: column; gap: .6rem; font-size: .82rem; min-width: 0; flex: 1 1 150px; }
         .donut-list div { display: flex; justify-content: space-between; gap: 1rem; color: var(--color-text-secondary); }
         .donut-list i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: .4rem; }
         .donut-list b { color: var(--color-text-primary); font-weight: 600; }
@@ -63,7 +63,7 @@
                 <span><i style="background:var(--color-warning)"></i> Aplicado a mora</span>
                 <span><i style="background:var(--color-accent)"></i> Pagos históricos (sin desglose)</span>
             </div>
-            <div class="dash-scroll">
+            <div class="ff-table-wrap">
                 <div class="chart-bars" style="min-width: 560px;">
                     @foreach ($c['monthly'] as $m)
                         @php
@@ -169,7 +169,7 @@
             usort($rows, fn ($a, $b) => [$b->totalDue(), $a->name] <=> [$a->totalDue(), $b->name]);
         @endphp
         <x-ui.card title="📋 Estado de cuenta de todos los miembros" padding="0">
-            <div class="dash-scroll">
+            <div class="ff-table-wrap">
                 <table class="dash-table">
                     <thead>
                         <tr>

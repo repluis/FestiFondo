@@ -20,15 +20,15 @@
             ['label'=>'Edit'],
         ]" />
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0;">
-            <div>
+        <div class="ff-page-head" style="margin-top:1.5rem;">
+            <div class="ff-page-head-main">
                 <h1 style="font-size:1.5rem;font-weight:700;">Edit Member</h1>
-                <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;">
+                <p style="color:var(--color-text-muted);font-size:.875rem;margin-top:.2rem;overflow-wrap:anywhere;">
                     Editing: <strong style="color:var(--color-accent);">{{ $member['identification'] }}</strong>
                     — {{ $member['full_name'] }}
                 </p>
             </div>
-            <div style="display:flex;gap:.75rem;">
+            <div class="ff-page-head-actions">
                 <a href="{{ route('members.show', $member['uuid']) }}">
                     <x-ui.button variant="ghost">← View Detail</x-ui.button>
                 </a>
@@ -41,7 +41,7 @@
         <x-ui.card>
             <form id="form-edit" onsubmit="submitEdit(event)">
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+                <div class="ff-form-grid" style="gap:1.25rem;">
 
                     {{-- Identification — read only --}}
                     <div>
@@ -84,12 +84,12 @@
                         <span class="field-error" id="err-phone"></span>
                     </div>
 
-                    <div style="grid-column:1/-1;">
+                    <div class="ff-form-full">
                         <x-form.textarea label="Address" name="address" rows="2"
                                          placeholder="Full address (optional)…">{{ $member['address'] ?? '' }}</x-form.textarea>
                         <span class="field-error" id="err-address"></span>
                     </div>
-                    <div style="grid-column:1/-1;">
+                    <div class="ff-form-full">
                         <x-form.textarea label="Notes" name="notes" rows="3"
                                          placeholder="Internal notes (optional)…">{{ $member['notes'] ?? '' }}</x-form.textarea>
                         <span class="field-error" id="err-notes"></span>
@@ -107,7 +107,7 @@
                     border-radius:var(--radius-md);padding:.75rem 1rem;
                     color:var(--color-success);font-size:.875rem;"></div>
 
-                <div style="display:flex;justify-content:flex-end;gap:.75rem;margin-top:1.5rem;
+                <div class="ff-btn-group" style="justify-content:flex-end;gap:.75rem;margin-top:1.5rem;
                     padding-top:1rem;border-top:1px solid var(--color-border);">
                     <a href="{{ route('members.index') }}">
                         <x-ui.button variant="ghost" type="button">Cancel</x-ui.button>
